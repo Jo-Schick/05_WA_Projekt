@@ -52,9 +52,10 @@ DerivedData/
 .env
 .env.local
 .env.*.local
+!.env.example.local
 src/environments/environment.ts
 src/environments/environment.*.ts
-src/environments/environment.*.local.ts
+!src/environments/environment.example.ts
 supabase/.temp/
 
 # --- Testing / coverage (Vitest) ---
