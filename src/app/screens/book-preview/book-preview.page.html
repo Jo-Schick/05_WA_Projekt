@@ -1,0 +1,90 @@
+<ion-header [translucent]="true">
+    <ion-toolbar>
+        <ion-buttons slot="start">
+            <ion-back-button
+                    default-href="/library"
+                    text="Zurück">
+            </ion-back-button>
+        </ion-buttons>
+        <ion-title>Buch hinzufügen</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+    <!-- Hauptcover -->
+    <div class="cover-wrapper" *ngIf="selectedCover">
+        <img [src]="selectedCover" class="cover-preview" />
+    </div>
+
+    <!-- Cover Picker -->
+    <div class="cover-selector" *ngIf="availableCovers.length > 1">
+        <img
+                *ngFor="let cover of availableCovers"
+                [src]="cover"
+                (click)="selectCover(cover)"
+                [class.active]="cover === selectedCover">
+    </div>
+
+    <ion-list [inset]="true">
+
+        <ion-item lines="none">
+            <ion-label>
+                <h1 class="book-title">{{ title }}</h1>
+                <p *ngIf="subtitle" class="book-subtitle">
+                    {{ subtitle }}
+                </p>
+            </ion-label>
+        </ion-item>
+
+        <ion-item *ngIf="authors">
+            <ion-label>
+                <strong>Autor(en)</strong>
+                <p>{{ authors }}</p>
+            </ion-label>
+        </ion-item>
+
+        <ion-item *ngIf="publisher">
+            <ion-label>
+                <strong>Verlag</strong>
+                <p>{{ publisher }}</p>
+            </ion-label>
+        </ion-item>
+
+        <ion-item *ngIf="publishedDate">
+            <ion-label>
+                <strong>Erscheinungsdatum</strong>
+                <p>{{ publishedDate }}</p>
+            </ion-label>
+        </ion-item>
+
+        <ion-item *ngIf="language">
+            <ion-label>
+                <strong>Sprache</strong>
+                <p>{{ language }}</p>
+            </ion-label>
+        </ion-item>
+
+        <ion-item *ngIf="pageCount">
+            <ion-label>
+                <strong>Seitenzahl</strong>
+                <p>{{ pageCount }}</p>
+            </ion-label>
+        </ion-item>
+
+        <ion-item *ngIf="isbn">
+            <ion-label>
+                <strong>ISBN</strong>
+                <p>{{ isbn }}</p>
+            </ion-label>
+        </ion-item>
+
+    </ion-list>
+
+    <div class="action-wrapper">
+        <ion-button expand="block" (click)="saveBook()">
+            Zur Bibliothek hinzufügen
+        </ion-button>
+    </div>
+
+</ion-content>

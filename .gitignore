@@ -1,0 +1,112 @@
+# --- Node / npm ---
+/node_modules
+npm-debug.log*
+yarn-error.log*
+.npm
+
+# --- Angular build output ---
+/dist
+/tmp
+/out-tsc
+/.angular/cache
+*.tsbuildinfo
+
+# --- Capacitor: web build copied into native shells ---
+/www
+
+# --- Capacitor native platforms (ios/, android/) ---
+
+# iOS
+ios/App/Pods/
+ios/App/App.xcworkspace/xcuserdata/
+ios/App/App.xcworkspace/xcshareddata/
+ios/App/*.xcodeproj/xcuserdata/
+ios/App/*.xcodeproj/project.xcworkspace/xcuserdata/
+ios/App/build/
+ios/App/output/
+ios/App/Public/
+
+# Android
+android/.gradle/
+android/**/build/
+android/captures/
+android/.cxx/
+android/local.properties
+*.apk
+*.aab
+
+# Signing-Secrets
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+ios/App/*.xcarchive
+
+# --- Xcode ---
+DerivedData/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+
+# --- Supabase / secrets ---
+.env
+.env.local
+.env.*.local
+src/environments/environment.ts
+src/environments/environment.*.ts
+src/environments/environment.*.local.ts
+supabase/.temp/
+
+# --- Testing / coverage (Vitest) ---
+/coverage
+*.lcov
+.nyc_output
+
+# --- Logs ---
+logs
+*.log
+
+# --- WebStorm / JetBrains ---
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# --- macOS ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+.DocumentRevisions-V100
+.TemporaryItems
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# --- Windows ---
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# --- Linux ---
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# --- Andere Editoren ---
+.vscode/*
+!.vscode/extensions.json
+.history/
+
+# --- Misc ---
+*.tgz
+.eslintcache

@@ -1,0 +1,140 @@
+<ion-header>
+    <ion-toolbar>
+
+        <ion-buttons slot="start">
+            <ion-back-button default-href="/library"></ion-back-button>
+        </ion-buttons>
+
+        <ion-title>Details</ion-title>
+
+        <ion-buttons slot="end">
+            <ion-button (click)="toggleEdit()">
+                {{ isEditMode ? 'Speichern' : 'Bearbeiten' }}
+            </ion-button>
+        </ion-buttons>
+
+    </ion-toolbar>
+</ion-header>
+
+<ion-content *ngIf="book">
+
+    <!-- Cover -->
+    <div class="cover-wrapper" *ngIf="book.cover_url">
+        <img [src]="book.cover_url" class="cover-image">
+    </div>
+
+    <!-- Progress (read only) -->
+    <div class="progress-wrapper">
+        <ion-progress-bar
+                [value]="getProgressPercent() / 100">
+        </ion-progress-bar>
+
+        <ion-text color="medium" class="progress-text">
+            {{ book.progress ?? 0 }} %
+        </ion-text>
+    </div>
+
+    <!-- Rating (immer interaktiv) -->
+    <ion-item lines="none">
+        <ion-label>Bewertung</ion-label>
+
+        <div class="stars">
+            <ion-icon
+                    *ngFor="let starValue of stars"
+                    [name]="starValue <= (book.rating ?? 0) ? 'star' : 'star-outline'"
+                    (click)="setRating(starValue)"
+                    class="star-icon">
+            </ion-icon>
+        </div>
+    </ion-item>
+
+    <ion-list>
+
+        <ion-item>
+            <ion-label>
+                <h2>{{ book.works.title }}</h2>
+                <p>{{ book.works.authors }}</p>
+                <p class="ion-text-color-medium">
+                    {{ book.works.publisher || '—' }}
+                </p>
+            </ion-label>
+        </ion-item>
+
+        <!-- Status -->
+        <ion-item>
+            <ion-label>Status</ion-label>
+
+            <ion-select
+                    *ngIf="isEditMode"
+                    [(ngModel)]="book.status">
+
+                <ion-select-option value="want_to_read">
+                    Merkliste
+                </ion-select-option>
+
+                <ion-select-option value="reading">
+                    Lese ich
+                </ion-select-option>
+
+                <ion-select-option value="finished">
+                    Gelesen
+                </ion-select-option>
+
+            </ion-select>
+
+            <ion-label *ngIf="!isEditMode">
+                {{ getStatusLabel(book.status) }}
+            </ion-label>
+        </ion-item>
+
+        <ion-item>
+            <ion-label>Seiten</ion-label>
+
+            <ion-input
+                    *ngIf="isEditMode"
+                    type="number"
+                    [(ngModel)]="book.page_count">
+            </ion-input>
+
+            <ion-label *ngIf="!isEditMode">
+                {{ book.page_count || '—' }}
+            </ion-label>
+        </ion-item>
+
+        <ion-item>
+            <ion-label>Sprache</ion-label>
+
+            <ion-select
+                    *ngIf="isEditMode"
+                    [(ngModel)]="book.language">
+
+                <ion-select-option value="de">Deutsch</ion-select-option>
+                <ion-select-option value="en">Englisch</ion-select-option>
+                <ion-select-option value="fr">Französisch</ion-select-option>
+                <ion-select-option value="es">Spanisch</ion-select-option>
+                <ion-select-option value="it">Italienisch</ion-select-option>
+
+            </ion-select>
+
+            <ion-label *ngIf="!isEditMode">
+                {{ getLanguageLabel(book.language) }}
+            </ion-label>
+        </ion-item>
+
+        <!-- Notizen -->
+        <ion-item>
+            <ion-label position="stacked">Notizen</ion-label>
+
+            <ion-textarea
+                    *ngIf="isEditMode"
+                    [(ngModel)]="book.notes">
+            </ion-textarea>
+
+            <ion-label *ngIf="!isEditMode">
+                {{ book.notes || '—' }}
+            </ion-label>
+        </ion-item>
+
+    </ion-list>
+
+</ion-content>

@@ -1,0 +1,93 @@
+<div class="ion-page">
+    <ion-header [translucent]="true">
+        <ion-toolbar>
+            <ion-title>Profil</ion-title>
+            <ion-buttons slot="end">
+                <ion-button fill="clear" (click)="toggleEdit()">
+                    {{ isEditMode ? 'Speichern' : 'Bearbeiten' }}
+                </ion-button>
+            </ion-buttons>
+        </ion-toolbar>
+    </ion-header>
+
+    <ion-content [fullscreen]="true">
+        <!-- Condensed Header -->
+        <ion-header collapse="condense" [translucent]="true">
+            <ion-toolbar>
+                <ion-title size="large">Profil</ion-title>
+            </ion-toolbar>
+        </ion-header>
+
+      <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+        <ion-refresher-content></ion-refresher-content>
+      </ion-refresher>
+
+        <!-- Avatar -->
+        <div class="profile-header">
+            <app-avatar
+                    [userId]="userId"
+                    [avatarPath]="profile.avatar_path">
+            </app-avatar>
+
+            <ion-button
+                    fill="clear"
+                    size="small"
+                    (click)="changeAvatar()">
+                Profilbild ändern
+            </ion-button>
+        </div>
+
+        <!-- Profile Data -->
+        <ion-list [inset]="true">
+
+            <!-- Username (profiles table) -->
+            <ion-item>
+                <ion-label>
+                    <h2>Benutzername</h2>
+                    @if (!isEditMode) {
+                        <p>{{ profile.username || 'Benutzername' }}</p>
+                    } @else {
+                        <ion-input
+                                [(ngModel)]="editProfile.username"
+                                placeholder="Benutzername">
+                        </ion-input>
+                    }
+                </ion-label>
+            </ion-item>
+
+            <!-- Phone (profiles table) -->
+            <ion-item>
+                <ion-label>
+                    <h2>Telefon</h2>
+                    @if (!isEditMode) {
+                        <p>{{ profile.phone_number || 'Telefon' }}</p>
+                    } @else {
+                        <ion-input
+                                [(ngModel)]="editProfile.phone_number"
+                                placeholder="Telefon">
+                        </ion-input>
+                    }
+                </ion-label>
+            </ion-item>
+
+            <!-- Email (Auth) -->
+            <ion-item>
+                <ion-label>
+                    <h2>E-Mail</h2>
+                    <p>{{ email }}</p>
+                    <ion-button fill="outline">
+                        Mail ändern
+                    </ion-button>
+                </ion-label>
+            </ion-item>
+
+        </ion-list>
+        <ion-button
+                expand="block"
+                class="ion-margin"
+                color="danger"
+                (click)="signOut()">
+            Ausloggen
+        </ion-button>
+    </ion-content>
+</div>

@@ -1,0 +1,7 @@
+{
+  "name": "BookTrace",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

@@ -1,0 +1,9 @@
+[storage.buckets.covers]
+public = true
+file_size_limit = "50MiB"
+allowed_mime_types = ["image/*"]
+
+[storage.buckets.avatars]
+public = false
+file_size_limit = "50MiB"
+allowed_mime_types = ["image/*"]

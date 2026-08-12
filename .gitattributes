@@ -1,0 +1,79 @@
+# =============================================================================
+# BookTrace - .gitattributes
+# Normalisiert Zeilenenden ueber macOS/Windows/Linux hinweg und schuetzt
+# Binaer-/generierte Dateien vor kaputten Diffs & Merges.
+# =============================================================================
+
+# Default: alles, was Git als Text erkennt, wird im Repo als LF gespeichert
+# und beim Checkout NICHT automatisch in CRLF umgewandelt (eol=lf statt
+# core.autocrlf, damit es fuer alle OS gleich funktioniert, unabhaengig von
+# lokalen core.autocrlf-Einstellungen).
+* text=auto eol=lf
+
+# --- Quellcode: immer LF -----------------------------------------------------
+*.ts     text eol=lf
+*.tsx    text eol=lf
+*.js     text eol=lf
+*.mjs    text eol=lf
+*.cjs    text eol=lf
+*.html   text eol=lf
+*.css    text eol=lf
+*.scss   text eol=lf
+*.json   text eol=lf
+*.md     text eol=lf
+*.yml    text eol=lf
+*.yaml   text eol=lf
+*.sh     text eol=lf
+
+# --- Windows-Skripte brauchen CRLF, sonst meckert cmd.exe --------------------
+*.bat    text eol=crlf
+*.cmd    text eol=crlf
+*.ps1    text eol=crlf
+
+# --- Android / Gradle ---------------------------------------------------
+*.gradle       text eol=lf
+*.gradle.kts   text eol=lf
+*.properties   text eol=lf
+AndroidManifest.xml text eol=lf
+gradlew        text eol=lf
+gradlew.bat    text eol=crlf
+
+# --- iOS / Xcode --------------------------------------------------------
+# project.pbxproj wird von Xcode generiert, hat eine eigene Struktur und
+# verursacht bei Merges oft Konflikte - lieber komplett von Text-Handling
+# ausnehmen und im Zweifel manuell (in Xcode) mergen.
+*.pbxproj              -text -diff merge=union
+*.plist                text eol=lf
+*.entitlements         text eol=lf
+*.xcconfig             text eol=lf
+*.storyboard            -text
+*.xib                   -text
+Podfile                text eol=lf
+Podfile.lock           text eol=lf -diff
+
+# --- Lockfiles: diffbar halten, aber nicht "reparieren" lassen ---------------
+package-lock.json  text eol=lf -diff
+
+# --- Binaerdateien: nie als Text behandeln, nie normalisieren ---------------
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.webp   binary
+*.ico    binary
+*.icns   binary
+*.woff   binary
+*.woff2  binary
+*.ttf    binary
+*.eot    binary
+*.pdf    binary
+*.zip    binary
+*.jar    binary
+*.keystore binary
+*.jks    binary
+*.p12    binary
+*.mobileprovision binary
+
+# --- Generierte Dateien aus Diff-/Stats-Ansichten (z.B. GitHub) ausblenden ---
+ios/App/App.xcodeproj/project.pbxproj linguist-generated
+android/**/build.gradle linguist-generated=false

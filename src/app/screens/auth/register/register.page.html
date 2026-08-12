@@ -1,0 +1,83 @@
+<ion-header [translucent]="true">
+    <ion-toolbar>
+        <ion-title>Registrieren | BookTrace</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+    <ion-header collapse="condense">
+        <ion-toolbar>
+            <ion-title size="large">Registrieren</ion-title>
+        </ion-toolbar>
+    </ion-header>
+
+
+        <!-- Username -->
+        <ion-item>
+            <ion-label position="stacked">Benutzername</ion-label>
+            <ion-input
+                    type="text"
+                    [(ngModel)]="username"
+                    (ionInput)="validateUsername()"
+                    property="required">
+            </ion-input>
+        </ion-item>
+
+        @if (usernameError) {
+            <ion-text color="danger">
+                <p class="ion-padding-start">{{ usernameError }}</p>
+            </ion-text>
+        }
+
+        <!-- Email -->
+        <ion-item>
+            <ion-label position="stacked">E-Mail</ion-label>
+            <ion-input
+                    type="email"
+                    [(ngModel)]="email"
+                    property="required">
+            </ion-input>
+        </ion-item>
+
+        <!-- Password -->
+        <ion-item>
+            <ion-label position="stacked">Passwort</ion-label>
+            <ion-input
+                    type="password"
+                    [(ngModel)]="password"
+                    property="required">
+            </ion-input>
+        </ion-item>
+
+        <!-- Confirm Password -->
+        <ion-item>
+            <ion-label position="stacked">Passwort bestätigen</ion-label>
+            <ion-input
+                    type="password"
+                    [(ngModel)]="confirmPassword"
+                    property="required">
+            </ion-input>
+        </ion-item>
+
+        @if (passwordMismatch) {
+            <ion-text color="danger">
+                <p class="ion-padding-start">Passwörter stimmen nicht überein</p>
+            </ion-text>
+        }
+
+        <ion-button
+                expand="block"
+                class="ion-margin"
+                [disabled]="!formValid"
+                (click)="submit()">
+            Registrieren
+        </ion-button>
+
+    <ion-button
+            fill="clear"
+            expand="block"
+            (click)="goToLogin()">
+        Schon registriert? Jetzt einloggen
+    </ion-button>
+</ion-content>

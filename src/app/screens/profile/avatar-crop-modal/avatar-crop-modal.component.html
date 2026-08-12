@@ -1,0 +1,29 @@
+<ion-header>
+    <ion-toolbar>
+        <ion-title>Bild zuschneiden</ion-title>
+        <ion-buttons slot="end">
+            <ion-button (click)="cancel()">Abbrechen</ion-button>
+        </ion-buttons>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+    <image-cropper
+            [imageFile]="imageFile"
+            [maintainAspectRatio]="true"
+            [aspectRatio]="1"
+            format="png"
+            [resizeToWidth]="512"
+            [roundCropper]="true"
+            (imageCropped)="imageCropped($event)">
+    </image-cropper>
+
+    <ion-button
+            expand="block"
+            class="ion-margin"
+            (click)="save()">
+        Speichern
+    </ion-button>
+
+</ion-content>
