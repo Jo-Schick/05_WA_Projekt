@@ -1,4 +1,12 @@
-import { Component, inject, Input, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  inject,
+  Input,
+  OnChanges,
+  OnDestroy,
+  SimpleChanges,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { AvatarService } from '../../../core/services/supabase/avatar.service';
 import { addIcons } from 'ionicons';
 import { personCircle } from 'ionicons/icons';
@@ -9,6 +17,7 @@ import { IonIcon, IonSpinner } from '@ionic/angular/standalone';
   templateUrl: './avatar.component.html',
   styleUrls: ['./avatar.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [IonIcon, IonSpinner],
 })
 export class AvatarComponent implements OnChanges, OnDestroy {

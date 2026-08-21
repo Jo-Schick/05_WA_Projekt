@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import {
   IonBackButton,
@@ -24,6 +24,7 @@ import { BooksService } from '../../core/services/supabase/books.service';
   standalone: true,
   templateUrl: './book-preview.page.html',
   styleUrls: ['./book-preview.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonContent,
     IonHeader,

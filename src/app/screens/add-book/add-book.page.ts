@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import {
   IonButton,
@@ -36,6 +36,7 @@ import { BookPreviewPage } from '../book-preview/book-preview.page';
   standalone: true,
   templateUrl: './add-book.page.html',
   styleUrls: ['./add-book.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     FormsModule,
     IonContent,

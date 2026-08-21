@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import {
   IonButton,
@@ -28,6 +28,7 @@ import { AddBookModalPage } from '../add-book/add-book-modal.page';
   standalone: true,
   templateUrl: './library.page.html',
   styleUrls: ['./library.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     FormsModule,
     IonContent,

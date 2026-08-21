@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import {
   IonBackButton,
@@ -30,6 +30,7 @@ import { star, starOutline } from 'ionicons/icons';
   standalone: true,
   templateUrl: './book-detail.page.html',
   styleUrls: ['./book-detail.page.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     FormsModule,
     IonContent,

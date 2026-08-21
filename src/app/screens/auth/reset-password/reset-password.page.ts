@@ -1,4 +1,4 @@
-import {Component, inject, OnInit} from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../core/services/supabase/auth.service';
 import {
@@ -8,11 +8,14 @@ import {
   IonInput,
   IonItem,
   IonLabel,
-  IonList, IonText,
+  IonList,
+  IonText,
   IonTitle,
-  IonToolbar, LoadingController, ToastController
-} from "@ionic/angular/standalone";
-import {FormsModule} from "@angular/forms";
+  IonToolbar,
+  LoadingController,
+  ToastController,
+} from '@ionic/angular/standalone';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-reset-password',
@@ -29,12 +32,12 @@ import {FormsModule} from "@angular/forms";
     IonInput,
     FormsModule,
     IonText,
-    IonButton
+    IonButton,
   ],
-  standalone: true
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: true,
 })
 export class ResetPasswordPage implements OnInit {
-
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly loadingCtrl = inject(LoadingController);
@@ -44,7 +47,6 @@ export class ResetPasswordPage implements OnInit {
   confirmPassword = '';
   passwordStrength = 'zu schwach';
 
-
   async ngOnInit() {
     if (await this.authService.isAuthenticated()) {
       this.goToLibrary();
@@ -52,10 +54,7 @@ export class ResetPasswordPage implements OnInit {
   }
 
   get formValid(): boolean {
-    return (
-        this.passwordStrength !== 'zu schwach' &&
-        this.password === this.confirmPassword
-    );
+    return this.passwordStrength !== 'zu schwach' && this.password === this.confirmPassword;
   }
 
   checkPasswordStrength() {
@@ -77,25 +76,23 @@ export class ResetPasswordPage implements OnInit {
     await loader.present();
 
     try {
-      const { error } =
-          await this.authService.updatePassword(this.password);
+      const { error } = await this.authService.updatePassword(this.password);
 
       if (error) throw error;
 
       const toast = await this.toastCtrl.create({
         message: 'Passwort erfolgreich geändert',
         duration: 3000,
-        color: "danger"
+        color: 'danger',
       });
       await toast.present();
 
       this.router.navigate(['/login'], { replaceUrl: true });
-
     } catch (err: any) {
       const toast = await this.toastCtrl.create({
         message: err?.message ?? 'Fehler beim Aktualisieren',
         duration: 3000,
-        color: "danger"
+        color: 'danger',
       });
       await toast.present();
     } finally {
@@ -104,6 +101,6 @@ export class ResetPasswordPage implements OnInit {
   }
 
   goToLibrary() {
-    this.router.navigate(['/library'], {replaceUrl: true});
+    this.router.navigate(['/library'], { replaceUrl: true });
   }
 }

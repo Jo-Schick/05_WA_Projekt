@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import {
   IonHeader,
   IonToolbar,
@@ -14,6 +14,7 @@ import { ImageCroppedEvent, ImageCropperComponent } from 'ngx-image-cropper';
   selector: 'app-avatar-crop-modal',
   templateUrl: './avatar-crop-modal.component.html',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     IonHeader,
     IonToolbar,
