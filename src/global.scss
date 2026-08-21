@@ -26,6 +26,20 @@
 @import "@ionic/angular/css/flex-utils.css";
 
 /**
+ * Custom Fonts
+ * -----------------------------------------------------
+ */
+
+// Figtree
+@import "@fontsource/figtree/400.css";
+@import "@fontsource/figtree/500.css";
+@import "@fontsource/figtree/600.css";
+@import "@fontsource/figtree/700.css";
+
+// Caprasimo
+@import "@fontsource/caprasimo/index.css";
+
+/**
  * Ionic Dark Mode
  * -----------------------------------------------------
  * For more info, please see:
@@ -35,3 +49,17 @@
 /* @import "@ionic/angular/css/palettes/dark.always.css"; */
 /* @import "@ionic/angular/css/palettes/dark.class.css"; */
 @import '@ionic/angular/css/palettes/dark.system.css';
+
+
+:root {
+  --ion-font-family: 'Figtree', sans-serif;
+  --font-display: 'Caprasimo', cursive;
+}
+
+h1 {
+  font-family: var(--font-display);
+}
+
+h2 {
+  font-family: var(--font-display);
+}

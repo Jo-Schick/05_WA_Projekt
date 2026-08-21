@@ -1,0 +1,121 @@
+<ion-content [fullscreen]="true" class="ion-padding">
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button>
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+  <ion-text color="medium"><p class="greeting-date">Dienstag, 17. August</p></ion-text>
+  <ion-text color="dark"><h1 class="greeting-title">Guten Abend,<br>Lena</h1></ion-text>
+
+  @if (isLoading) {
+    <div style="text-align:center;margin-top:40px;">
+      <ion-spinner></ion-spinner>
+    </div>
+  } @else {
+
+    <!-- Lese ich gerade -->
+    <div class="section-header">
+      <ion-text color="dark"><h2>Lese ich gerade</h2></ion-text>
+      <ion-text color="medium"><p>{{ currentlyReading.length }} Bücher</p></ion-text>
+    </div>
+
+    @for (entry of currentlyReading; track entry.id) {
+      <ion-card>
+        <ion-card-content>
+          <div class="reading-card-header">
+
+            <div class="cover-wrapper">
+              @if (entry.works.cover_url) {
+                <img [src]="entry.works.cover_url" class="book-cover">
+              } @else {
+                <div class="cover-fallback">
+                  {{ entry.works.title.charAt(0) }}
+                </div>
+              }
+            </div>
+
+            <div class="reading-card-info">
+              <h3>{{ entry.works.title }}</h3>
+              <p class="ion-color-medium">{{ entry.works.authors }}</p>
+              <p class="progress-text">
+                Seite {{ entry.current_page }} von {{ entry.works.page_count }}
+                &middot; {{ getProgressPercent(entry) }}%
+              </p>
+            </div>
+
+          </div>
+
+          <div class="progress-bar-track">
+            <div
+              class="progress-bar-fill"
+              [style.width.%]="getProgressPercent(entry)">
+            </div>
+          </div>
+
+          <div class="reading-card-actions">
+            <ion-button
+              fill="outline"
+              size="default"
+              shape="round"
+              (click)="addPages(entry, 10)">
+              +10 Seiten
+            </ion-button>
+            <ion-button
+              fill="solid"
+              size="default"
+              shape="round"
+              (click)="openPageEntry(entry)">
+              Seite eintragen
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <!-- Meine Listen -->
+    <ion-text color="dark"><h2>Meine Listen</h2></ion-text>
+
+    <div class="lists-grid">
+      @for (list of myLists; track list.name) {
+        <ion-card button (click)="openList(list)">
+          <ion-card-content>
+            <div class="list-dot" [style.background]="list.color"></div>
+            <p class="list-name">{{ list.name }}</p>
+            <h2 class="list-count">{{ list.count }}</h2>
+          </ion-card-content>
+        </ion-card>
+      }
+    </div>
+
+    <!-- Als nächstes vom SUB -->
+    <div class="section-header">
+      <ion-text color="dark">
+        <h2>
+          Als nächstes vom SUB
+          <ion-icon
+            name="information-circle-outline"
+            class="inline-info-icon"
+            (click)="openSubHint($event)">
+          </ion-icon>
+        </h2>
+      </ion-text>
+    </div>
+
+    <ion-popover
+      #subHintPopover
+      [isOpen]="isSubHintOpen"
+      (didDismiss)="isSubHintOpen = false">
+      <ng-template>
+        <ion-content class="ion-padding">
+          <p>
+            SUB = Stapel ungelesener Bücher. Das sind alle Bücher, die du
+            bereits besitzt, aber noch nicht gelesen hast.
+          </p>
+        </ion-content>
+      </ng-template>
+    </ion-popover>
+
+  }
+</ion-content>
