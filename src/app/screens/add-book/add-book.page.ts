@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
   IonButton,
   IonButtons,
@@ -37,7 +37,6 @@ import { BookPreviewPage } from '../book-preview/book-preview.page';
   templateUrl: './add-book.page.html',
   styleUrls: ['./add-book.page.scss'],
   imports: [
-    CommonModule,
     FormsModule,
     IonContent,
     IonHeader,

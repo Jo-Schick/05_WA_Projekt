@@ -1,112 +1,113 @@
 <ion-header [translucent]="true">
-    <ion-toolbar>
-        <ion-title>Buch hinzufügen</ion-title>
-        <ion-buttons slot="start">
-            <ion-button (click)="close()">
-                Schließen
-            </ion-button>
-        </ion-buttons>
-    </ion-toolbar>
+  <ion-toolbar>
+    <ion-title>Buch hinzufügen</ion-title>
+    <ion-buttons slot="start">
+      <ion-button (click)="close()"> Schließen </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Buch hinzufügen</ion-title>
+    </ion-toolbar>
+  </ion-header>
 
-    <ion-header collapse="condense">
-        <ion-toolbar>
-            <ion-title size="large">Buch hinzufügen</ion-title>
-        </ion-toolbar>
-    </ion-header>
+  <!-- Segment -->
+  <ion-segment [(ngModel)]="searchMode" (ionChange)="onModeChange()">
+    <ion-segment-button value="normal">
+      <ion-label>Suche</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="isbn">
+      <ion-label>ISBN</ion-label>
+    </ion-segment-button>
+  </ion-segment>
 
-    <!-- Segment -->
-    <ion-segment [(ngModel)]="searchMode" (ionChange)="onModeChange()">
-        <ion-segment-button value="normal">
-            <ion-label>Suche</ion-label>
-        </ion-segment-button>
-        <ion-segment-button value="isbn">
-            <ion-label>ISBN</ion-label>
-        </ion-segment-button>
-    </ion-segment>
-
-    <!-- Search -->
-    <ion-item lines="none">
-        <ion-searchbar
-                [(ngModel)]="searchTerm"
-                (keyup.enter)="searchBooks()"
-                (ionClear)="clearResults()"
-                [placeholder]="searchMode === 'isbn' ? 'ISBN eingeben' : 'Titel, Autor'">
-        </ion-searchbar>
-
-        <ion-button *ngIf="searchMode === 'isbn'" (click)="openBarcodeScanner()">
-            <ion-icon name="barcode-outline"></ion-icon>
-        </ion-button>
-    </ion-item>
-
-    <!-- Skeleton -->
-    <ion-list *ngIf="isLoading">
-        <ion-item *ngFor="let _ of skeletonArray">
-            <div slot="start" style="width:60px;">
-                <ion-skeleton-text
-                        [animated]="true"
-                        style="width:60px;height:90px;border-radius:6px;">
-                </ion-skeleton-text>
-            </div>
-
-            <ion-label>
-                <h2>
-                    <ion-skeleton-text [animated]="true" style="width:80%;"></ion-skeleton-text>
-                </h2>
-                <p>
-                    <ion-skeleton-text [animated]="true" style="width:60%;"></ion-skeleton-text>
-                </p>
-                <p>
-                    <ion-skeleton-text [animated]="true" style="width:40%;"></ion-skeleton-text>
-                </p>
-            </ion-label>
-        </ion-item>
-    </ion-list>
-
-    <!-- Ergebnisse -->
-    <ion-list *ngIf="!isLoading && results.length > 0">
-        <ion-item
-                *ngFor="let book of results"
-                [button]="true"
-                (click)="selectBook(book)">
-
-            <div class="book-cover" slot="start">
-                <img
-                        *ngIf="getCoverUrl(book); else noCover"
-                        [src]="getCoverUrl(book)">
-            </div>
-
-            <ion-label>
-                <h2>{{ book.volumeInfo.title }}</h2>
-                <p>{{ book.volumeInfo.authors?.join(', ') }}</p>
-                <p *ngIf="book.volumeInfo.publishedDate">
-                    {{ book.volumeInfo.publishedDate }}
-                </p>
-            </ion-label>
-        </ion-item>
-
-        <ng-template #noCover>
-            <div class="book-cover placeholder"></div>
-        </ng-template>
-    </ion-list>
-    <ion-infinite-scroll
-            threshold="100px"
-            (ionInfinite)="loadMore($event)"
-            *ngIf="!isLoading && results.length > 0"
+  <!-- Search -->
+  <ion-item lines="none">
+    <ion-searchbar
+      [(ngModel)]="searchTerm"
+      (keyup.enter)="searchBooks()"
+      (ionClear)="clearResults()"
+      [placeholder]="searchMode === 'isbn' ? 'ISBN eingeben' : 'Titel, Autor'"
     >
-        <ion-infinite-scroll-content
-                loadingSpinner="dots"
-                loadingText="Weitere Bücher werden geladen...">
-        </ion-infinite-scroll-content>
+    </ion-searchbar>
+
+    @if (searchMode === 'isbn') {
+      <ion-button (click)="openBarcodeScanner()">
+        <ion-icon name="barcode-outline"></ion-icon>
+      </ion-button>
+    }
+  </ion-item>
+
+  <!-- Skeleton -->
+  @if (isLoading) {
+    <ion-list>
+      @for (_ of skeletonArray; track _) {
+        <ion-item>
+          <div slot="start" style="width: 60px">
+            <ion-skeleton-text
+              [animated]="true"
+              style="width: 60px; height: 90px; border-radius: 6px"
+            >
+            </ion-skeleton-text>
+          </div>
+          <ion-label>
+            <h2>
+              <ion-skeleton-text [animated]="true" style="width: 80%"></ion-skeleton-text>
+            </h2>
+            <p>
+              <ion-skeleton-text [animated]="true" style="width: 60%"></ion-skeleton-text>
+            </p>
+            <p>
+              <ion-skeleton-text [animated]="true" style="width: 40%"></ion-skeleton-text>
+            </p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+
+  <!-- Ergebnisse -->
+  @if (!isLoading && results.length > 0) {
+    <ion-list>
+      @for (book of results; track book) {
+        <ion-item [button]="true" (click)="selectBook(book)">
+          <div class="book-cover" slot="start">
+            @if (getCoverUrl(book)) {
+              <img [src]="getCoverUrl(book)" />
+            } @else {
+              <div class="book-cover placeholder"></div>
+            }
+          </div>
+          <ion-label>
+            <h2>{{ book.volumeInfo.title }}</h2>
+            <p>{{ book.volumeInfo.authors?.join(', ') }}</p>
+            @if (book.volumeInfo.publishedDate) {
+              <p>
+                {{ book.volumeInfo.publishedDate }}
+              </p>
+            }
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+  }
+  @if (!isLoading && results.length > 0) {
+    <ion-infinite-scroll threshold="100px" (ionInfinite)="loadMore($event)">
+      <ion-infinite-scroll-content
+        loadingSpinner="dots"
+        loadingText="Weitere Bücher werden geladen..."
+      >
+      </ion-infinite-scroll-content>
     </ion-infinite-scroll>
+  }
 
-    <!-- Empty State -->
-    <div *ngIf="noResults">
-        <p style="text-align:center;margin-top:24px;">
-            Keine Ergebnisse gefunden
-        </p>
+  <!-- Empty State -->
+  @if (noResults) {
+    <div>
+      <p style="text-align: center; margin-top: 24px">Keine Ergebnisse gefunden</p>
     </div>
-
+  }
 </ion-content>

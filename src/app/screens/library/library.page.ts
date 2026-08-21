@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
   IonButton,
   IonButtons,
@@ -29,7 +29,6 @@ import { AddBookModalPage } from '../add-book/add-book-modal.page';
   templateUrl: './library.page.html',
   styleUrls: ['./library.page.scss'],
   imports: [
-    CommonModule,
     FormsModule,
     IonContent,
     IonHeader,

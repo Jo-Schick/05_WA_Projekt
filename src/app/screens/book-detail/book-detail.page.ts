@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
   IonBackButton,
   IonButton,
@@ -16,7 +16,8 @@ import {
   IonSelectOption,
   IonProgressBar,
   IonText,
-  IonIcon, IonInput
+  IonIcon,
+  IonInput,
 } from '@ionic/angular/standalone';
 import { ActivatedRoute } from '@angular/router';
 import { BooksService } from '../../core/services/supabase/books.service';
@@ -30,7 +31,6 @@ import { star, starOutline } from 'ionicons/icons';
   templateUrl: './book-detail.page.html',
   styleUrls: ['./book-detail.page.scss'],
   imports: [
-    CommonModule,
     FormsModule,
     IonContent,
     IonHeader,
@@ -48,11 +48,10 @@ import { star, starOutline } from 'ionicons/icons';
     IonProgressBar,
     IonText,
     IonIcon,
-    IonInput
-  ]
+    IonInput,
+  ],
 })
 export class BookDetailPage implements OnInit {
-
   private readonly route = inject(ActivatedRoute);
   private readonly booksService = inject(BooksService);
 
@@ -106,13 +105,12 @@ export class BookDetailPage implements OnInit {
   }
 
   async save() {
-
     await this.booksService.updateUserBook(this.bookId, {
       status: this.book.status,
       rating: this.book.rating,
       notes: this.book.notes,
       language: this.book.language,
-      page_count: this.book.page_count
+      page_count: this.book.page_count,
     });
 
     this.isEditMode = false;
@@ -126,7 +124,7 @@ export class BookDetailPage implements OnInit {
       en: 'Englisch',
       fr: 'Französisch',
       es: 'Spanisch',
-      it: 'Italienisch'
+      it: 'Italienisch',
     };
 
     return map[code] ?? code.toUpperCase();
@@ -136,7 +134,7 @@ export class BookDetailPage implements OnInit {
     const map: Record<string, string> = {
       want_to_read: 'Merkliste',
       reading: 'Lese ich',
-      finished: 'Gelesen'
+      finished: 'Gelesen',
     };
     return map[status] ?? status;
   }

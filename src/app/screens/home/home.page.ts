@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
   IonButton,
   IonCard,
@@ -23,7 +23,6 @@ import { BooksService } from '../../core/services/supabase/books.service';
   templateUrl: './home.page.html',
   styleUrls: ['./home.page.scss'],
   imports: [
-    CommonModule,
     IonContent,
     IonButton,
     IonIcon,

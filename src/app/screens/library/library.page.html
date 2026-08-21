@@ -9,9 +9,7 @@
   </ion-toolbar>
 </ion-header>
 
-
 <ion-content [fullscreen]="true">
-
   <ion-header collapse="condense">
     <ion-toolbar>
       <ion-title size="large">Bibliothek</ion-title>
@@ -33,36 +31,33 @@
     </ion-segment-button>
   </ion-segment>
 
-  <div *ngIf="isLoading" style="text-align:center;margin-top:40px;">
-    <ion-spinner></ion-spinner>
-  </div>
+  @if (isLoading) {
+    <div style="text-align: center; margin-top: 40px">
+      <ion-spinner></ion-spinner>
+    </div>
+  }
 
-  <ng-container *ngIf="!isLoading">
-
-    <ng-container *ngFor="let status of getVisibleStatuses()">
-
-      <ion-list *ngIf="groupedBooks[status]?.length">
-
-        <ion-item
-          *ngFor="let book of groupedBooks[status]"
-          (click)="goToDetail(book.id)"
-          [button]="true">
-
-          <div slot="start" class="cover-wrapper">
-            <img
-              *ngIf="book.cover_url"
-              [src]="book.cover_url"
-              class="book-cover">
-          </div>
-
-          <ion-label>
-            <h2>{{ book.works.title }}</h2>
-            <p class="ion-text-color-medium">
-              {{ book.works.authors }}
-            </p>
-          </ion-label>
-        </ion-item>
-      </ion-list>
-    </ng-container>
-  </ng-container>
+  @if (!isLoading) {
+    @for (status of getVisibleStatuses(); track status) {
+      @if (groupedBooks[status]?.length) {
+        <ion-list>
+          @for (book of groupedBooks[status]; track book) {
+            <ion-item (click)="goToDetail(book.id)" [button]="true">
+              <div slot="start" class="cover-wrapper">
+                @if (book.cover_url) {
+                  <img [src]="book.cover_url" class="book-cover" />
+                }
+              </div>
+              <ion-label>
+                <h2>{{ book.works.title }}</h2>
+                <p class="ion-text-color-medium">
+                  {{ book.works.authors }}
+                </p>
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      }
+    }
+  }
 </ion-content>
