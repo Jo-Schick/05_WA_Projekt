@@ -17,11 +17,11 @@ import {
   LoadingController,
   ModalController,
   ToastController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { Router } from '@angular/router';
 import { Camera, CameraDirection, MediaTypeSelection } from '@capacitor/camera';
 import { ActionSheet, ActionSheetButtonStyle } from '@capacitor/action-sheet';
-import { RefresherCustomEvent } from '@ionic/angular';
+import { RefresherCustomEvent } from '@ionic/angular/lazy';
 import { Profile } from '../../core/models/profile.model';
 import { ProfileService } from '../../core/services/supabase/profile.service';
 import { AvatarComponent } from '../../shared/components/avatar/avatar.component';

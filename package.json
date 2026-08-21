@@ -33,7 +33,7 @@
     "@capacitor/status-bar": "^8.0.3",
     "@fontsource/caprasimo": "^5.3.0",
     "@fontsource/figtree": "^5.3.0",
-    "@ionic/angular": "^8.0.0",
+    "@ionic/angular": "^9.0.0",
     "@ionic/pwa-elements": "^3.4.0",
     "@supabase/supabase-js": "^2.112.0",
     "ionicons": "^7.0.0",
@@ -80,11 +80,10 @@
   },
   "description": "An Ionic project",
   "allowScripts": {
-    "esbuild@0.27.7": true,
-    "esbuild@0.28.0": true,
     "@parcel/watcher@2.6.0": true,
-    "lmdb@3.4.2": true,
     "msgpackr-extract@3.0.4": true,
-    "fsevents@2.3.3": true
+    "fsevents@2.3.3": true,
+    "esbuild@0.28.2": true,
+    "lmdb@3.5.6": true
   }
 }

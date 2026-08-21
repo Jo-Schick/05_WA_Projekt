@@ -10,7 +10,7 @@ import {
 import { AvatarService } from '../../../core/services/supabase/avatar.service';
 import { addIcons } from 'ionicons';
 import { personCircle } from 'ionicons/icons';
-import { IonIcon, IonSpinner } from '@ionic/angular/standalone';
+import { IonIcon, IonSpinner } from '@ionic/angular';
 
 @Component({
   selector: 'app-avatar',

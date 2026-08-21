@@ -6,7 +6,7 @@ import {
   IonIcon,
   IonLabel,
   ActionSheetController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { home, library, book, personCircle } from 'ionicons/icons';
 

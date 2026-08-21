@@ -1,5 +1,5 @@
 import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { IonNav } from '@ionic/angular/standalone';
+import { IonNav } from '@ionic/angular';
 import { AddBookPage } from './add-book.page';
 
 @Component({

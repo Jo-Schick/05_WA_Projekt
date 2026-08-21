@@ -18,7 +18,7 @@ import {
   IonText,
   IonIcon,
   IonInput,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ActivatedRoute } from '@angular/router';
 import { BooksService } from '../../core/services/supabase/books.service';
 import { FormsModule } from '@angular/forms';

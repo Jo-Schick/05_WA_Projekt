@@ -11,7 +11,7 @@ import {
   IonPopover,
   IonSpinner,
   IonText,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { Router } from '@angular/router';
 import { addIcons } from 'ionicons';
 import { add, addCircle, informationCircleOutline } from 'ionicons/icons';

@@ -14,7 +14,7 @@ import {
   ModalController,
   NavController,
   ToastController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { Router } from '@angular/router';
 import { GoogleBook } from '../../core/models/google-book.model';
 import { BooksService } from '../../core/services/supabase/books.service';

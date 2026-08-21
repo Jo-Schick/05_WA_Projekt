@@ -9,7 +9,7 @@ import {
   RouteReuseStrategy,
   withPreloading,
 } from '@angular/router';
-import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone';
+import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 import { routes } from './app/app.routes';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 

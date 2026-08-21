@@ -7,7 +7,7 @@ import {
   IonButton,
   IonContent,
   ModalController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { ImageCroppedEvent, ImageCropperComponent } from 'ngx-image-cropper';
 
 @Component({
