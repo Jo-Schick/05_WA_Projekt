@@ -11,7 +11,9 @@ import {
 } from '@angular/core';
 import { AlertController, IonButton } from '@ionic/angular';
 
-import { BooksService, LibraryEntry } from '../../../core/services/supabase/books.service';
+import { LibraryEntry } from '../../../core/models/library-entry.model';
+import { BooksService } from '../../../core/services/supabase/books.service';
+import { ReadingLogService } from '../../../core/services/supabase/reading-log.service';
 import { BookCoverComponent } from '../book-cover/book-cover.component';
 
 const MAX_TITLE_LENGTH = 40;
@@ -26,6 +28,7 @@ const MAX_TITLE_LENGTH = 40;
 })
 export class CurrentlyReadingCardComponent {
     private readonly booksService = inject(BooksService);
+    private readonly readingLogService = inject(ReadingLogService);
     private readonly alertCtrl = inject(AlertController);
 
     readonly entry = input.required<LibraryEntry>();
@@ -51,7 +54,7 @@ export class CurrentlyReadingCardComponent {
     }
 
     private async loadProgress() {
-        const latest = await this.booksService.getLatestReadingLogEntry(this.entry().id);
+        const latest = await this.readingLogService.getLatestReadingLogEntry(this.entry().id);
         this.currentPage.set(latest?.currentPage ?? 0);
     }
 
@@ -113,7 +116,7 @@ export class CurrentlyReadingCardComponent {
         try {
             this.currentPage.set(newPage);
 
-            await this.booksService.logReadingProgress(this.entry().id, newPage);
+            await this.readingLogService.logReadingProgress(this.entry().id, newPage);
         } finally {
             this.isUpdating.set(false);
         }

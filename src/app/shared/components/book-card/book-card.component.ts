@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
-import { LibraryEntry } from '../../../core/services/supabase/books.service';
+import { LibraryEntry } from '../../../core/models/library-entry.model';
 import { BookCoverComponent, getCoverWidth } from '../book-cover/book-cover.component';
 
 const MAX_TITLE_LENGTH = 30;

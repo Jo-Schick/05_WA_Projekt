@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
-import { LibraryEntry } from '../../../core/services/supabase/books.service';
+import { LibraryEntry } from '../../../core/models/library-entry.model';
 import { BookCardComponent } from '../book-card/book-card.component';
 
 @Component({

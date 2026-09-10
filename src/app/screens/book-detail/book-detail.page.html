@@ -61,10 +61,10 @@
         <ion-label>Status</ion-label>
         @if (isEditMode()) {
           <ion-select [ngModel]="status()" (ngModelChange)="status.set($event)">
-            <ion-select-option value="want_to_read">Merkliste</ion-select-option>
-            <ion-select-option value="sub">SUB</ion-select-option>
-            <ion-select-option value="reading">Lese ich</ion-select-option>
-            <ion-select-option value="finished">Gelesen</ion-select-option>
+            <ion-select-option value="want_to_read">{{ getStatusLabel('want_to_read') }}</ion-select-option>
+            <ion-select-option value="sub">{{ getStatusLabel('sub') }}</ion-select-option>
+            <ion-select-option value="reading">{{ getStatusLabel('reading') }}</ion-select-option>
+            <ion-select-option value="finished">{{ getStatusLabel('finished') }}</ion-select-option>
           </ion-select>
         }
         @if (!isEditMode()) {

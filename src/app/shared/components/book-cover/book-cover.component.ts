@@ -9,7 +9,8 @@ import {
     signal,
     SimpleChanges,
 } from '@angular/core';
-import { BooksService } from '../../../core/services/supabase/books.service';
+
+import { CoverService } from '../../../core/services/supabase/cover.service';
 
 export const COVER_BASE_WIDTH = 65;
 export const COVER_BASE_HEIGHT = 100;
@@ -46,7 +47,7 @@ const FALLBACK_COLORS = [
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookCoverComponent implements OnChanges {
-    private readonly booksService = inject(BooksService);
+    private readonly coverService = inject(CoverService);
     private readonly destroyRef = inject(DestroyRef);
 
     readonly coverPath = input<string | null | undefined>(null);
@@ -90,7 +91,7 @@ export class BookCoverComponent implements OnChanges {
         this.isLoading.set(true);
 
         try {
-            const blob = await this.booksService.downloadPublicCover(path);
+            const blob = await this.coverService.downloadPublicCover(path);
 
             if (!blob) {
                 this.reset();

@@ -20,22 +20,18 @@ import {
 import { addIcons } from 'ionicons';
 import { add, addCircle, informationCircleOutline } from 'ionicons/icons';
 
-import {
-    BooksService,
-    LibraryEntry,
-    STATUS_COLORS,
-    STATUS_LABELS,
-} from '../../core/services/supabase/books.service';
-import { AddBookModalPage } from '../add-book/add-book-modal.page';
+import { ReadingStatus } from '../../core/models/enums';
+import { LibraryEntry, STATUS_COLORS, STATUS_LABELS } from '../../core/models/library-entry.model';
+import { BooksService } from '../../core/services/supabase/books.service';
+import { CollectionsService } from '../../core/services/supabase/collections.service';
 import { ProfileService } from '../../core/services/supabase/profile.service';
+import { CurrentlyReadingCardComponent } from '../../shared/components/currently-reading-card/currently-reading-card.component';
+import { HorizontalBookListComponent } from '../../shared/components/horizontal-book-list/horizontal-book-list.component';
 import {
     ListSummary,
     ListSummaryCardComponent,
 } from '../../shared/components/list-summary-card/list-summary-card.component';
-import { CurrentlyReadingCardComponent } from '../../shared/components/currently-reading-card/currently-reading-card.component';
-import { CollectionsService } from '../../core/services/supabase/collections.service';
-import { HorizontalBookListComponent } from '../../shared/components/horizontal-book-list/horizontal-book-list.component';
-import { ReadingStatus } from '../../core/models/enums';
+import { AddBookModalPage } from '../add-book/add-book-modal.page';
 
 const COLLECTION_COLORS = [
     '#C67139',

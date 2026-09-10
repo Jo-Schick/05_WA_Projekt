@@ -130,78 +130,116 @@ export type Database = {
       public_books: {
         Row: {
           authors: string[]
-          cover_uuid: string | null
+          cover_path: string | null
           created_at: string
           google_books_id: string | null
           id: string
           isbn: string | null
+          publisher: string
           title: string
         }
         Insert: {
           authors?: string[]
-          cover_uuid?: string | null
+          cover_path?: string | null
           created_at?: string
           google_books_id?: string | null
           id?: string
           isbn?: string | null
+          publisher?: string
           title: string
         }
         Update: {
           authors?: string[]
-          cover_uuid?: string | null
+          cover_path?: string | null
           created_at?: string
           google_books_id?: string | null
           id?: string
           isbn?: string | null
+          publisher?: string
           title?: string
         }
         Relationships: []
       }
-      user_books: {
+      reading_logs: {
         Row: {
           created_at: string
+          current_page: number
+          id: number
+          pages_read: number
+          user_book_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_page: number
+          id?: number
+          pages_read: number
+          user_book_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_page?: number
+          id?: number
+          pages_read?: number
+          user_book_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reading_logs_user_book_id_fkey"
+            columns: ["user_book_id"]
+            isOneToOne: false
+            referencedRelation: "user_books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_books: {
+        Row: {
+          cover_path: string | null
+          created_at: string
           finished_at: string | null
-          format: Database["public"]["Enums"]["book_format"] | null
+          format: string | null
           id: string
           language: string | null
           notes: string | null
           page_count: number | null
-          private_cover_uuid: string | null
           public_book_id: string
           rating: number | null
-          reading_status: Database["public"]["Enums"]["reading_status"]
+          reading_status: string
           started_at: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          cover_path?: string | null
           created_at?: string
           finished_at?: string | null
-          format?: Database["public"]["Enums"]["book_format"] | null
+          format?: string | null
           id?: string
           language?: string | null
           notes?: string | null
           page_count?: number | null
-          private_cover_uuid?: string | null
           public_book_id: string
           rating?: number | null
-          reading_status?: Database["public"]["Enums"]["reading_status"]
+          reading_status?: string
           started_at?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          cover_path?: string | null
           created_at?: string
           finished_at?: string | null
-          format?: Database["public"]["Enums"]["book_format"] | null
+          format?: string | null
           id?: string
           language?: string | null
           notes?: string | null
           page_count?: number | null
-          private_cover_uuid?: string | null
           public_book_id?: string
           rating?: number | null
-          reading_status?: Database["public"]["Enums"]["reading_status"]
+          reading_status?: string
           started_at?: string | null
           updated_at?: string
           user_id?: string
@@ -225,8 +263,7 @@ export type Database = {
       show_trgm: { Args: { "": string }; Returns: string[] }
     }
     Enums: {
-      book_format: "hardcover" | "paperback" | "ebook" | "audiobook"
-      reading_status: "want_to_read" | "reading" | "finished"
+      [_ in never]: never
     }
     CompositeTypes: {
       [_ in never]: never
@@ -356,10 +393,7 @@ export const Constants = {
     Enums: {},
   },
   public: {
-    Enums: {
-      book_format: ["hardcover", "paperback", "ebook", "audiobook"],
-      reading_status: ["want_to_read", "reading", "finished"],
-    },
+    Enums: {},
   },
 } as const
 

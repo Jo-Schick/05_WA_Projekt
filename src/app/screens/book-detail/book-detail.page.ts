@@ -24,16 +24,11 @@ import {
 import { addIcons } from 'ionicons';
 import { star, starOutline } from 'ionicons/icons';
 
-import { BooksService, ReadingStatus } from '../../core/services/supabase/books.service';
+import { ReadingStatus } from '../../core/models/enums';
+import { STATUS_LABELS } from '../../core/models/library-entry.model';
+import { BooksService } from '../../core/services/supabase/books.service';
 
 const STARS = [1, 2, 3, 4, 5] as const;
-
-const STATUS_LABELS: Record<ReadingStatus, string> = {
-    want_to_read: 'Merkliste',
-    sub: 'SUB',
-    reading: 'Lese ich',
-    finished: 'Gelesen',
-};
 
 const LANGUAGE_LABELS: Record<string, string> = {
     de: 'Deutsch',

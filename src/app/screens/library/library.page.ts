@@ -11,18 +11,13 @@ import {
     ModalController,
 } from '@ionic/angular';
 
-import {
-    BooksService,
-    LibraryEntry,
-    ReadingStatus,
-    STATUS_ORDER,
-    STATUS_COLORS,
-    STATUS_LABELS,
-} from '../../core/services/supabase/books.service';
+import { ReadingStatus } from '../../core/models/enums';
+import { STATUS_ORDER, STATUS_COLORS, STATUS_LABELS } from '../../core/models/library-entry.model';
+import { BooksService } from '../../core/services/supabase/books.service';
 import { CollectionsService } from '../../core/services/supabase/collections.service';
-import { AddBookModalPage } from '../add-book/add-book-modal.page';
-import { ListHeaderComponent } from '../../shared/components/list-header/list-header.component';
 import { HorizontalBookListComponent } from '../../shared/components/horizontal-book-list/horizontal-book-list.component';
+import { ListHeaderComponent } from '../../shared/components/list-header/list-header.component';
+import { AddBookModalPage } from '../add-book/add-book-modal.page';
 
 const COLLECTION_COLORS = [
     '#C67139',

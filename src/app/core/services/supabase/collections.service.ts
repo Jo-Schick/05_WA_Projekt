@@ -1,7 +1,9 @@
 import { inject, Injectable, signal } from '@angular/core';
 
+import { LibraryEntry } from '../../models/library-entry.model';
+import { LibraryRow, toLibraryEntry } from '../../models/mappers/library-entry.mapper';
+
 import { SupabaseClientService } from './supabase-client.service';
-import { LibraryEntry } from './books.service';
 
 const TABLE_COLLECTIONS = 'collections';
 const TABLE_COLLECTION_ITEMS = 'collection_items';
@@ -14,6 +16,13 @@ export interface CollectionSummary {
 
 export interface CollectionWithBooks extends CollectionSummary {
     books: LibraryEntry[];
+}
+
+interface CollectionRow {
+    id: string;
+    name: string;
+    is_public: boolean;
+    collection_items: { user_books: LibraryRow | null }[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -61,14 +70,14 @@ export class CollectionsService {
         if (error) throw error;
 
         this._collectionsWithBooks.set(
-            (data ?? []).map((row: any) => ({
+            (data as unknown as CollectionRow[]).map((row) => ({
                 id: row.id,
                 name: row.name,
                 isPublic: row.is_public,
-                books: (row.collection_items ?? [])
-                    .map((item: any) => item.user_books)
-                    .filter(Boolean)
-                    .map((userBook: any) => this.toLibraryEntry(userBook)),
+                books: row.collection_items
+                    .map((item) => item.user_books)
+                    .filter((userBook): userBook is LibraryRow => userBook !== null)
+                    .map(toLibraryEntry),
             })),
         );
     }
@@ -117,26 +126,5 @@ export class CollectionsService {
         if (error) throw error;
 
         await this.refreshCollections();
-    }
-
-    // Identisch zu BooksService.toLibraryEntry() - dupliziert, weil beide
-    // Services unabhängig voneinander die gleiche Mapping-Logik brauchen.
-    // TODO: Könnte in eine gemeinsame Mapper-Datei ausgelagert werden, falls
-    // sich das Mapping künftig öfter wiederholt.
-    private toLibraryEntry(row: any): LibraryEntry {
-        return {
-            id: row.id,
-            status: row.reading_status,
-            rating: row.rating,
-            coverPath: row.cover_path,
-            updatedAt: row.updated_at,
-            publicBook: {
-                id: row.public_books.id,
-                title: row.public_books.title,
-                authors: row.public_books.authors,
-                coverPath: row.public_books.cover_path,
-            },
-            pageCount: row.page_count ?? null,
-        };
     }
 }
