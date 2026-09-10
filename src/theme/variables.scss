@@ -1,167 +1,164 @@
 // For information on how to create your own theme, please refer to:
 // https://ionicframework.com/docs/theming/
 
-
 :root {
-  /** primary **/
-  --ion-color-primary: #C67139;
-  --ion-color-primary-rgb: 198, 113, 57;
-  --ion-color-primary-contrast: #F9F4ED;
-  --ion-color-primary-contrast-rgb: 0, 0, 0;
-  --ion-color-primary-shade: #ae6332;
-  --ion-color-primary-tint: #cc7f4d;
+    /** primary **/
+    --ion-color-primary: #c67139;
+    --ion-color-primary-rgb: 198, 113, 57;
+    --ion-color-primary-contrast: #f9f4ed;
+    --ion-color-primary-contrast-rgb: 0, 0, 0;
+    --ion-color-primary-shade: #ae6332;
+    --ion-color-primary-tint: #cc7f4d;
 
-  /** secondary **/
-  --ion-color-secondary: #7A8A5E;
-  --ion-color-secondary-rgb: 122, 138, 94;
-  --ion-color-secondary-contrast: #000000;
-  --ion-color-secondary-contrast-rgb: 0, 0, 0;
-  --ion-color-secondary-shade: #6b7953;
-  --ion-color-secondary-tint: #87966e;
+    /** secondary **/
+    --ion-color-secondary: #7a8a5e;
+    --ion-color-secondary-rgb: 122, 138, 94;
+    --ion-color-secondary-contrast: #000000;
+    --ion-color-secondary-contrast-rgb: 0, 0, 0;
+    --ion-color-secondary-shade: #6b7953;
+    --ion-color-secondary-tint: #87966e;
 
-  /** tertiary **/
-  --ion-color-tertiary: #645C50;
-  --ion-color-tertiary-rgb: 100, 92, 80;
-  --ion-color-tertiary-contrast: #ffffff;
-  --ion-color-tertiary-contrast-rgb: 255, 255, 255;
-  --ion-color-tertiary-shade: #585146;
-  --ion-color-tertiary-tint: #746c62;
+    /** tertiary **/
+    --ion-color-tertiary: #645c50;
+    --ion-color-tertiary-rgb: 100, 92, 80;
+    --ion-color-tertiary-contrast: #ffffff;
+    --ion-color-tertiary-contrast-rgb: 255, 255, 255;
+    --ion-color-tertiary-shade: #585146;
+    --ion-color-tertiary-tint: #746c62;
 
-  /** success **/
-  --ion-color-success: #56633F;
-  --ion-color-success-rgb: 86, 99, 63;
-  --ion-color-success-contrast: #ffffff;
-  --ion-color-success-contrast-rgb: 255, 255, 255;
-  --ion-color-success-shade: #4c5737;
-  --ion-color-success-tint: #677352;
+    /** success **/
+    --ion-color-success: #56633f;
+    --ion-color-success-rgb: 86, 99, 63;
+    --ion-color-success-contrast: #ffffff;
+    --ion-color-success-contrast-rgb: 255, 255, 255;
+    --ion-color-success-shade: #4c5737;
+    --ion-color-success-tint: #677352;
 
-  /** warning **/
-  --ion-color-warning: #D67F48;
-  --ion-color-warning-rgb: 214, 127, 72;
-  --ion-color-warning-contrast: #000000;
-  --ion-color-warning-contrast-rgb: 0, 0, 0;
-  --ion-color-warning-shade: #bc703f;
-  --ion-color-warning-tint: #da8c5a;
+    /** warning **/
+    --ion-color-warning: #d67f48;
+    --ion-color-warning-rgb: 214, 127, 72;
+    --ion-color-warning-contrast: #000000;
+    --ion-color-warning-contrast-rgb: 0, 0, 0;
+    --ion-color-warning-shade: #bc703f;
+    --ion-color-warning-tint: #da8c5a;
 
-  /** danger **/
-  --ion-color-danger: #8C491A;
-  --ion-color-danger-rgb: 140, 73, 26;
-  --ion-color-danger-contrast: #ffffff;
-  --ion-color-danger-contrast-rgb: 255, 255, 255;
-  --ion-color-danger-shade: #7b4017;
-  --ion-color-danger-tint: #985b31;
+    /** danger **/
+    --ion-color-danger: #8c491a;
+    --ion-color-danger-rgb: 140, 73, 26;
+    --ion-color-danger-contrast: #ffffff;
+    --ion-color-danger-contrast-rgb: 255, 255, 255;
+    --ion-color-danger-shade: #7b4017;
+    --ion-color-danger-tint: #985b31;
 
-  /** light **/
-  --ion-color-light: #F9F4ED;
-  --ion-color-light-rgb: 249, 244, 237;
-  --ion-color-light-contrast: #000000;
-  --ion-color-light-contrast-rgb: 0, 0, 0;
-  --ion-color-light-shade: #dbd7d1;
-  --ion-color-light-tint: #faf5ef;
+    /** light **/
+    --ion-color-light: #f9f4ed;
+    --ion-color-light-rgb: 249, 244, 237;
+    --ion-color-light-contrast: #000000;
+    --ion-color-light-contrast-rgb: 0, 0, 0;
+    --ion-color-light-shade: #dbd7d1;
+    --ion-color-light-tint: #faf5ef;
 
-  /** medium **/
-  --ion-color-medium: #A19786;
-  --ion-color-medium-rgb: 161, 151, 134;
-  --ion-color-medium-contrast: #000000;
-  --ion-color-medium-contrast-rgb: 0, 0, 0;
-  --ion-color-medium-shade: #8e8576;
-  --ion-color-medium-tint: #aaa192;
+    /** medium **/
+    --ion-color-medium: #a19786;
+    --ion-color-medium-rgb: 161, 151, 134;
+    --ion-color-medium-contrast: #000000;
+    --ion-color-medium-contrast-rgb: 0, 0, 0;
+    --ion-color-medium-shade: #8e8576;
+    --ion-color-medium-tint: #aaa192;
 
-  /** dark **/
-  --ion-color-dark: #2E2B25;
-  --ion-color-dark-rgb: 46, 43, 37;
-  --ion-color-dark-contrast: #ffffff;
-  --ion-color-dark-contrast-rgb: 255, 255, 255;
-  --ion-color-dark-shade: #282621;
-  --ion-color-dark-tint: #43403b;
+    /** dark **/
+    --ion-color-dark: #2e2b25;
+    --ion-color-dark-rgb: 46, 43, 37;
+    --ion-color-dark-contrast: #ffffff;
+    --ion-color-dark-contrast-rgb: 255, 255, 255;
+    --ion-color-dark-shade: #282621;
+    --ion-color-dark-tint: #43403b;
 
-
-  /**
+    /**
    * App-weite Basis-Variablen
    * (aus deiner Design-Vorlage, nicht Teil der color="..."-Sets)
    * -----------------------------------------------------
    */
 
-  /* Hintergrund von ion-content */
-  --ion-background-color: #F5EAD8;
-  --ion-background-color-rgb: 245, 234, 216;
+    /* Hintergrund von ion-content */
+    --ion-background-color: #f5ead8;
+    --ion-background-color-rgb: 245, 234, 216;
 
-  /* Standard-Textfarbe */
-  --ion-text-color: #201E1D;
-  --ion-text-color-rgb: 32, 30, 29;
+    /* Standard-Textfarbe */
+    --ion-text-color: #201e1d;
+    --ion-text-color-rgb: 32, 30, 29;
 
-  /* Standard-Textfarbe - Step-Skala */
-  --ion-text-color-step-50: #2b2826;
-  --ion-text-color-step-100: #353230;
-  --ion-text-color-step-150: #403d39;
-  --ion-text-color-step-200: #4b4742;
-  --ion-text-color-step-250: #55514c;
-  --ion-text-color-step-300: #605b55;
-  --ion-text-color-step-350: #6b655e;
-  --ion-text-color-step-400: #757068;
-  --ion-text-color-step-450: #807a71;
-  --ion-text-color-step-500: #8b847b;
-  --ion-text-color-step-550: #958e84;
-  --ion-text-color-step-600: #a0988d;
-  --ion-text-color-step-650: #aaa397;
-  --ion-text-color-step-700: #b5ada0;
-  --ion-text-color-step-750: #c0b7a9;
-  --ion-text-color-step-800: #cac1b3;
-  --ion-text-color-step-850: #d5cbbc;
-  --ion-text-color-step-900: #e0d6c5;
-  --ion-text-color-step-950: #eae0cf;
+    /* Standard-Textfarbe - Step-Skala */
+    --ion-text-color-step-50: #2b2826;
+    --ion-text-color-step-100: #353230;
+    --ion-text-color-step-150: #403d39;
+    --ion-text-color-step-200: #4b4742;
+    --ion-text-color-step-250: #55514c;
+    --ion-text-color-step-300: #605b55;
+    --ion-text-color-step-350: #6b655e;
+    --ion-text-color-step-400: #757068;
+    --ion-text-color-step-450: #807a71;
+    --ion-text-color-step-500: #8b847b;
+    --ion-text-color-step-550: #958e84;
+    --ion-text-color-step-600: #a0988d;
+    --ion-text-color-step-650: #aaa397;
+    --ion-text-color-step-700: #b5ada0;
+    --ion-text-color-step-750: #c0b7a9;
+    --ion-text-color-step-800: #cac1b3;
+    --ion-text-color-step-850: #d5cbbc;
+    --ion-text-color-step-900: #e0d6c5;
+    --ion-text-color-step-950: #eae0cf;
 
-  /* Hintergrund von ion-content - Step-Skala */
-  --ion-background-color-step-50: #eae0cf;
-  --ion-background-color-step-100: #e0d6c5;
-  --ion-background-color-step-150: #d5cbbc;
-  --ion-background-color-step-200: #cac1b3;
-  --ion-background-color-step-250: #c0b7a9;
-  --ion-background-color-step-300: #b5ada0;
-  --ion-background-color-step-350: #aaa397;
-  --ion-background-color-step-400: #a0988d;
-  --ion-background-color-step-450: #958e84;
-  --ion-background-color-step-500: #8b847b;
-  --ion-background-color-step-550: #807a71;
-  --ion-background-color-step-600: #757068;
-  --ion-background-color-step-650: #6b655e;
-  --ion-background-color-step-700: #605b55;
-  --ion-background-color-step-750: #55514c;
-  --ion-background-color-step-800: #4b4742;
-  --ion-background-color-step-850: #403d39;
-  --ion-background-color-step-900: #353230;
-  --ion-background-color-step-950: #2b2826;
+    /* Hintergrund von ion-content - Step-Skala */
+    --ion-background-color-step-50: #eae0cf;
+    --ion-background-color-step-100: #e0d6c5;
+    --ion-background-color-step-150: #d5cbbc;
+    --ion-background-color-step-200: #cac1b3;
+    --ion-background-color-step-250: #c0b7a9;
+    --ion-background-color-step-300: #b5ada0;
+    --ion-background-color-step-350: #aaa397;
+    --ion-background-color-step-400: #a0988d;
+    --ion-background-color-step-450: #958e84;
+    --ion-background-color-step-500: #8b847b;
+    --ion-background-color-step-550: #807a71;
+    --ion-background-color-step-600: #757068;
+    --ion-background-color-step-650: #6b655e;
+    --ion-background-color-step-700: #605b55;
+    --ion-background-color-step-750: #55514c;
+    --ion-background-color-step-800: #4b4742;
+    --ion-background-color-step-850: #403d39;
+    --ion-background-color-step-900: #353230;
+    --ion-background-color-step-950: #2b2826;
 
-  /* Hintergrund von ion-card */
-  --ion-card-background: #F9F4ED;
+    /* Hintergrund von ion-card */
+    --ion-card-background: #f9f4ed;
 
-  /* Hintergrund von ion-item */
-  --ion-item-background: #EEE7DB;
+    /* Hintergrund von ion-item */
+    --ion-item-background: #eee7db;
 
-  /* Textfarbe innerhalb von ion-item -> abgeleitet von --ion-text-color */
-  --ion-item-color: #201E1D;
+    /* Textfarbe innerhalb von ion-item -> abgeleitet von --ion-text-color */
+    --ion-item-color: #201e1d;
 
-  /* Trennlinien, z.B. bei ion-item / ion-list */
-  --ion-border-color: rgba(32, 30, 29, 0.16);
+    /* Trennlinien, z.B. bei ion-item / ion-list */
+    --ion-border-color: rgba(32, 30, 29, 0.16);
 
-  /* Border von ion-item -> abgeleitet von --ion-border-color */
-  --ion-item-border-color: rgba(32, 30, 29, 0.16);
+    /* Border von ion-item -> abgeleitet von --ion-border-color */
+    --ion-item-border-color: rgba(32, 30, 29, 0.16);
 
-  /* Placeholder-Farbe in Inputs -> abgeleitet von --ion-color-medium */
-  --ion-placeholder-color: #A19786;
+    /* Placeholder-Farbe in Inputs -> abgeleitet von --ion-color-medium */
+    --ion-placeholder-color: #a19786;
 
-  /* Hintergrund von Modal/Popover/Alert/ActionSheet -> abgeleitet von --ion-color-light */
-  --ion-overlay-background-color: #F9F4ED;
+    /* Hintergrund von Modal/Popover/Alert/ActionSheet -> abgeleitet von --ion-color-light */
+    --ion-overlay-background-color: #f9f4ed;
 
-  /* Verdunkelung hinter Modals/Action Sheets -> Ionic-Default beibehalten (nicht in Vorlage enthalten) */
-  --ion-backdrop-color: #000000;
-  --ion-backdrop-opacity: 0.4;
+    /* Verdunkelung hinter Modals/Action Sheets -> Ionic-Default beibehalten (nicht in Vorlage enthalten) */
+    --ion-backdrop-color: #000000;
+    --ion-backdrop-opacity: 0.4;
 
-  /* Box-Schatten -> Ionic-Default beibehalten (nicht in Vorlage enthalten) */
-  --ion-box-shadow-color: #000000;
+    /* Box-Schatten -> Ionic-Default beibehalten (nicht in Vorlage enthalten) */
+    --ion-box-shadow-color: #000000;
 
-
-  /**
+    /**
    * TODO: Vom Designer klären
    * -----------------------------------------------------
    * Folgende Werte lassen sich nicht sicher aus der Vorlage ableiten,
@@ -169,26 +166,26 @@
    * zum App-Hintergrund vs. eigene Fläche wie Card-Hintergrund).
    */
 
-  /* Toolbar — nahtlos auf dem App-Hintergrund, ohne sichtbare Kante */
-  --ion-toolbar-background: #F5EAD8;
-  --ion-toolbar-border-color: transparent;
-  --ion-toolbar-color: #201E1D;
+    /* Toolbar — nahtlos auf dem App-Hintergrund, ohne sichtbare Kante */
+    --ion-toolbar-background: #f5ead8;
+    --ion-toolbar-border-color: transparent;
+    --ion-toolbar-color: #201e1d;
 
-  /* Segment-Buttons: inaktiv = Outline-Pill, aktiv = gefüllte Accent-Pill */
-  --ion-toolbar-segment-color: #474238;
-  --ion-toolbar-segment-color-checked: #F5EAD8;
-  --ion-toolbar-segment-background: transparent;          /* + 1px Rand rgba(32,30,29,0.16) */
-  --ion-toolbar-segment-background-checked: #C67139;
-  --ion-toolbar-segment-indicator-color: transparent;     /* Füllung ersetzt den Indikator */
+    /* Segment-Buttons: inaktiv = Outline-Pill, aktiv = gefüllte Accent-Pill */
+    --ion-toolbar-segment-color: #474238;
+    --ion-toolbar-segment-color-checked: #f5ead8;
+    --ion-toolbar-segment-background: transparent; /* + 1px Rand rgba(32,30,29,0.16) */
+    --ion-toolbar-segment-background-checked: #c67139;
+    --ion-toolbar-segment-indicator-color: transparent; /* Füllung ersetzt den Indikator */
 
-  /* Tab Bar — wird eingesetzt: eigene Fläche, abgesetzt vom App-BG */
-  --ion-tab-bar-background: #F9F4ED;
-  --ion-tab-bar-background-focused: #EEE7DB;
-  --ion-tab-bar-border-color: rgba(32, 30, 29, 0.16);
-  --ion-tab-bar-color: #82796A;
-  --ion-tab-bar-color-selected: #8C491A;
+    /* Tab Bar — wird eingesetzt: eigene Fläche, abgesetzt vom App-BG */
+    --ion-tab-bar-background: #f9f4ed;
+    --ion-tab-bar-background-focused: #eee7db;
+    --ion-tab-bar-border-color: rgba(32, 30, 29, 0.16);
+    --ion-tab-bar-color: #82796a;
+    --ion-tab-bar-color-selected: #8c491a;
 
-  /* Fonts (aus vorherigem Schritt) */
-  --ion-font-family: 'Figtree', sans-serif;
-  --font-display: 'Caprasimo', cursive;
+    /* Fonts (aus vorherigem Schritt) */
+    --ion-font-family: 'Figtree', sans-serif;
+    --font-display: 'Caprasimo', cursive;
 }

@@ -1,35 +1,35 @@
 .cover-wrapper {
-  display: flex;
-  justify-content: center;
-  margin: 24px 0 12px;
+    display: flex;
+    justify-content: center;
+    margin: 24px 0 12px;
 }
 
 .cover-image {
-  width: 160px;
-  aspect-ratio: 2/3;
-  object-fit: cover;
-  border-radius: 8px;
+    width: 160px;
+    aspect-ratio: 2/3;
+    object-fit: cover;
+    border-radius: 8px;
 }
 
 .progress-wrapper {
-  width: 150px;
-  margin: 0 auto;
+    width: 150px;
+    margin: 0 auto;
 }
 
 .progress-text {
-  display: block;
-  text-align: center;
-  margin-top: 6px;
-  font-size: 13px;
+    display: block;
+    text-align: center;
+    margin-top: 6px;
+    font-size: 13px;
 }
 
 .stars {
-  display: flex;
-  gap: 4px;
-  font-size: 22px;
+    display: flex;
+    gap: 4px;
+    font-size: 22px;
 }
 
 .star-icon {
-  cursor: pointer;
-  color: #f4b400;
+    cursor: pointer;
+    color: #f4b400;
 }

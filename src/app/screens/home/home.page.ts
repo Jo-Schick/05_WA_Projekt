@@ -1,121 +1,183 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
-
 import {
-  IonButton,
-  IonCard,
-  IonCardContent,
-  IonContent,
-  IonFab,
-  IonFabButton,
-  IonIcon,
-  IonPopover,
-  IonSpinner,
-  IonText,
-} from '@ionic/angular';
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+    OnInit,
+    signal,
+} from '@angular/core';
 import { Router } from '@angular/router';
-import { addIcons } from 'ionicons';
-import { add, addCircle, informationCircleOutline } from 'ionicons/icons';
-import { BooksService } from '../../core/services/supabase/books.service';
-
-@Component({
-  selector: 'app-home',
-  standalone: true,
-  templateUrl: './home.page.html',
-  styleUrls: ['./home.page.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
+import {
     IonContent,
-    IonButton,
+    IonHeader,
     IonIcon,
+    IonPopover,
     IonSpinner,
     IonText,
-    IonCard,
-    IonPopover,
-    IonCardContent,
-    IonFabButton,
-    IonFab,
-  ],
+    IonToolbar,
+    ModalController,
+} from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { add, addCircle, informationCircleOutline } from 'ionicons/icons';
+
+import {
+    BooksService,
+    LibraryEntry,
+    STATUS_COLORS,
+    STATUS_LABELS,
+} from '../../core/services/supabase/books.service';
+import { AddBookModalPage } from '../add-book/add-book-modal.page';
+import { ProfileService } from '../../core/services/supabase/profile.service';
+import {
+    ListSummary,
+    ListSummaryCardComponent,
+} from '../../shared/components/list-summary-card/list-summary-card.component';
+import { CurrentlyReadingCardComponent } from '../../shared/components/currently-reading-card/currently-reading-card.component';
+import { CollectionsService } from '../../core/services/supabase/collections.service';
+import { HorizontalBookListComponent } from '../../shared/components/horizontal-book-list/horizontal-book-list.component';
+import { ReadingStatus } from '../../core/models/enums';
+
+const COLLECTION_COLORS = [
+    '#C67139',
+    '#B2622D',
+    '#9E5424',
+    '#8C491A',
+    '#A8553F',
+    '#7A8A5E',
+    '#6B7B50',
+    '#5A6A43',
+    '#4E5C3A',
+    '#645C50',
+];
+
+function hashName(name: string): number {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) {
+        hash += name.charCodeAt(i);
+    }
+    return hash;
+}
+
+@Component({
+    selector: 'app-home',
+    standalone: true,
+    templateUrl: './home.page.html',
+    styleUrls: ['./home.page.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [
+        IonContent,
+        IonIcon,
+        IonSpinner,
+        IonText,
+        IonPopover,
+        IonHeader,
+        IonToolbar,
+        ListSummaryCardComponent,
+        CurrentlyReadingCardComponent,
+        HorizontalBookListComponent,
+    ],
 })
 export class HomePage implements OnInit {
-  private readonly router = inject(Router);
-  private readonly booksService = inject(BooksService);
+    readonly isLoading = signal(true);
+    readonly isSubHintOpen = signal(false);
 
-  currentlyReading: any[] = [];
-  myLists: any[] = [];
-  subCount = 0;
+    private readonly router = inject(Router);
+    private readonly modalCtrl = inject(ModalController);
+    private readonly booksService = inject(BooksService);
+    private readonly profileService = inject(ProfileService);
+    private readonly collectionsService = inject(CollectionsService);
 
-  isLoading = true;
+    readonly profile = this.profileService.profile;
+    readonly profileName = computed(() => this.profile()?.firstName);
 
-  isSubHintOpen = false;
-
-  constructor() {
-    addIcons({ add, addCircle, informationCircleOutline });
-  }
-
-  async ngOnInit() {
-    await this.loadHome();
-  }
-
-  async loadHome() {
-    this.isLoading = true;
-    try {
-      // TODO: Methodennamen an deinen tatsächlichen BooksService anpassen.
-      // Angenommen: getUserLibraryGrouped() existiert bereits (aus der Library-Seite)
-      // und liefert Record<string, any[]> mit Keys wie 'reading', 'want_to_read', 'finished'.
-      const grouped = await this.booksService.getUserLibraryGrouped();
-
-      this.currentlyReading = grouped['reading'] ?? [];
-      this.subCount = grouped['want_to_read']?.length ?? 0;
-
-      // TODO: "Meine Listen" braucht vermutlich eine eigene Datenquelle,
-      // falls Listen mehr sind als nur die Status-Gruppen (z.B. eigene
-      // benutzerdefinierte Listen). Platzhalter, bis geklärt:
-      this.myLists = [
-        {
-          name: 'Lese ich gerade',
-          count: this.currentlyReading.length,
-          color: 'var(--ion-color-primary)',
-        },
-        { name: 'SUB — im Besitz', count: this.subCount, color: 'var(--ion-color-secondary)' },
-      ];
-    } finally {
-      this.isLoading = false;
-    }
-  }
-
-  getProgressPercent(entry: any): number {
-    if (!entry.works?.page_count) {
-      return 0;
-    }
-    return Math.round((entry.current_page / entry.works.page_count) * 100);
-  }
-
-  async addPages(entry: any, pages: number) {
-    // TODO: Passenden Service-Call ergänzen, z.B.
-    // await this.booksService.updateProgress(entry.id, entry.current_page + pages);
-    entry.current_page = Math.min(
-      entry.current_page + pages,
-      entry.works?.page_count ?? entry.current_page + pages,
+    readonly currentlyReading = computed(
+        () => this.booksService.libraryByStatus()['reading'] ?? [],
     );
-    // Danach ggf. neu laden oder nur lokal aktualisieren
-  }
+    readonly sub = computed(() => this.booksService.libraryByStatus()['sub'] ?? []);
 
-  openPageEntry(entry: any) {
-    // TODO: Modal oder Alert zum manuellen Eintragen der Seitenzahl
-    // z.B. via ModalController, analog zu goToAddBook() in der Library-Seite
-  }
+    private readonly standardLists = computed<ListSummary[]>(() => {
+        const grouped = this.booksService.libraryByStatus();
 
-  openList(list: any) {
-    // TODO: Navigation zur entsprechenden gefilterten Liste
-    // z.B. this.router.navigate(['/library'], { queryParams: { filter: list.key } });
-  }
+        return (Object.keys(STATUS_LABELS) as ReadingStatus[]).map((status) => ({
+            name: STATUS_LABELS[status],
+            count: grouped[status]?.length ?? 0,
+            color: STATUS_COLORS[status],
+            statusKey: status,
+        }));
+    });
 
-  goToAddBook() {
-    // Aus der Library-Seite übernommen, falls der "+"-Button auch hier existiert (Screenshot zeigt ihn ja)
-    // TODO: ModalController wieder reinholen, falls diese Methode hier gebraucht wird
-  }
+    private readonly customCollectionLists = computed<ListSummary[]>(() =>
+        this.collectionsService.collectionsWithBooks().map((c) => ({
+            name: c.name,
+            count: c.books.length,
+            color: '#645C50',
+            collectionId: c.id,
+        })),
+    );
 
-  openSubHint(event: Event) {
-    this.isSubHintOpen = true;
-  }
+    readonly myLists = computed<ListSummary[]>(() => [
+        ...this.standardLists(),
+        ...this.customCollectionLists(),
+    ]);
+
+    constructor() {
+        addIcons({ add, addCircle, informationCircleOutline });
+    }
+
+    async ngOnInit() {
+        await this.load();
+    }
+
+    async ionViewWillEnter() {
+        await this.load();
+    }
+
+    joinAuthors(authors: string[]): string {
+        return authors.join(', ');
+    }
+
+    goToDetail(entry: LibraryEntry) {
+        this.router.navigate(['/library/book', entry.id]);
+    }
+
+    openList(list: ListSummary) {
+        if (list.collectionId) {
+            this.router.navigate(['/library'], {
+                queryParams: { collectionId: list.collectionId },
+            });
+        } else {
+            this.router.navigate(['/library'], { queryParams: { filter: list.statusKey } });
+        }
+    }
+
+    async goToAddBook() {
+        const modal = await this.modalCtrl.create({
+            component: AddBookModalPage,
+            presentingElement: document.querySelector('ion-router-outlet')!,
+        });
+
+        await modal.present();
+        await modal.onDidDismiss();
+    }
+
+    openSubHint(event: Event) {
+        this.isSubHintOpen.set(true);
+    }
+
+    protected collectionColor(name: string): string {
+        return COLLECTION_COLORS[hashName(name) % COLLECTION_COLORS.length];
+    }
+
+    private async load() {
+        this.isLoading.set(true);
+        try {
+            await Promise.all([
+                this.booksService.refreshLibrary(),
+                this.profileService.loadCurrentProfile(),
+                this.collectionsService.refreshCollections(),
+            ]);
+        } finally {
+            this.isLoading.set(false);
+        }
+    }
 }

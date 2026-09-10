@@ -6,7 +6,7 @@ Die App ist mit **Ionic**, **Angular** und **Capacitor** als HTML5/CSS/TypeScrip
 
 ## Tech-Stack
 
-- **Frontend:** Angular 20 (Standalone Components) + Ionic 8
+- **Frontend:** Angular 22 (Standalone Components) + Ionic 9
 - **Native Wrapper:** Capacitor 8 (iOS & Android), inkl. Plugins für Kamera, Barcode-Scanner, Action Sheet, Haptics, Keyboard, Status Bar
 - **Backend:** Supabase (Auth, Postgres-Datenbank mit Row Level Security, Storage-Buckets `covers` & `avatars`)
 - **Externe API:** Google Books API (Buchsuche & Cover)

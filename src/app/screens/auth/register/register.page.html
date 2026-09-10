@@ -1,83 +1,95 @@
 <ion-header [translucent]="true">
-    <ion-toolbar>
-        <ion-title>Registrieren | BookTrace</ion-title>
-    </ion-toolbar>
+  <ion-toolbar>
+    <ion-title>Registrieren | BookTrace</ion-title>
+  </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Registrieren</ion-title>
+    </ion-toolbar>
+  </ion-header>
 
-    <ion-header collapse="condense">
-        <ion-toolbar>
-            <ion-title size="large">Registrieren</ion-title>
-        </ion-toolbar>
-    </ion-header>
+  <!-- Account -->
+  <ion-list>
+    <ion-item>
+      <ion-label position="stacked">E-Mail</ion-label>
+      <ion-input type="email" [ngModel]="email()" (ngModelChange)="email.set($event)"></ion-input>
+    </ion-item>
 
+    <ion-item>
+      <ion-label position="stacked">Passwort</ion-label>
+      <ion-input type="password" [ngModel]="password()" (ngModelChange)="password.set($event)"></ion-input>
+    </ion-item>
 
-        <!-- Username -->
-        <ion-item>
-            <ion-label position="stacked">Benutzername</ion-label>
-            <ion-input
-                    type="text"
-                    [(ngModel)]="username"
-                    (ionInput)="validateUsername()"
-                    property="required">
-            </ion-input>
-        </ion-item>
+    <ion-item>
+      <ion-label position="stacked">Passwort bestätigen</ion-label>
+      <ion-input type="password" [ngModel]="confirmPassword()" (ngModelChange)="confirmPassword.set($event)"></ion-input>
+    </ion-item>
 
-        @if (usernameError) {
-            <ion-text color="danger">
-                <p class="ion-padding-start">{{ usernameError }}</p>
-            </ion-text>
-        }
+    @if (passwordMismatch()) {
+      <ion-text color="danger">
+        <p class="ion-padding-start">Passwörter stimmen nicht überein</p>
+      </ion-text>
+    }
+  </ion-list>
 
-        <!-- Email -->
-        <ion-item>
-            <ion-label position="stacked">E-Mail</ion-label>
-            <ion-input
-                    type="email"
-                    [(ngModel)]="email"
-                    property="required">
-            </ion-input>
-        </ion-item>
+  <!-- Profil -->
+  <ion-list>
+    <ion-item>
+      <ion-label position="stacked">Benutzername</ion-label>
+      <ion-input
+        type="text"
+        [ngModel]="username()"
+        (ngModelChange)="username.set($event); validateUsername()"
+      ></ion-input>
+    </ion-item>
 
-        <!-- Password -->
-        <ion-item>
-            <ion-label position="stacked">Passwort</ion-label>
-            <ion-input
-                    type="password"
-                    [(ngModel)]="password"
-                    property="required">
-            </ion-input>
-        </ion-item>
+    @if (usernameError()) {
+      <ion-text color="danger">
+        <p class="ion-padding-start">{{ usernameError() }}</p>
+      </ion-text>
+    }
 
-        <!-- Confirm Password -->
-        <ion-item>
-            <ion-label position="stacked">Passwort bestätigen</ion-label>
-            <ion-input
-                    type="password"
-                    [(ngModel)]="confirmPassword"
-                    property="required">
-            </ion-input>
-        </ion-item>
+    <ion-item>
+      <ion-label position="stacked">Vorname</ion-label>
+      <ion-input type="text" [ngModel]="firstName()" (ngModelChange)="firstName.set($event)"></ion-input>
+    </ion-item>
 
-        @if (passwordMismatch) {
-            <ion-text color="danger">
-                <p class="ion-padding-start">Passwörter stimmen nicht überein</p>
-            </ion-text>
-        }
+    <ion-item>
+      <ion-label position="stacked">Nachname</ion-label>
+      <ion-input type="text" [ngModel]="lastName()" (ngModelChange)="lastName.set($event)"></ion-input>
+    </ion-item>
 
-        <ion-button
-                expand="block"
-                class="ion-margin"
-                [disabled]="!formValid"
-                (click)="submit()">
-            Registrieren
-        </ion-button>
+    <ion-item>
+      <ion-label position="stacked">Telefonnummer (optional)</ion-label>
+      <ion-input type="tel" [ngModel]="phoneNumber()" (ngModelChange)="phoneNumber.set($event)"></ion-input>
+    </ion-item>
 
-    <ion-button
-            fill="clear"
-            expand="block"
-            (click)="goToLogin()">
-        Schon registriert? Jetzt einloggen
-    </ion-button>
+    <ion-item>
+      <ion-label>Geburtsdatum (optional)</ion-label>
+      <ion-datetime-button datetime="date_of_birth"></ion-datetime-button>
+    </ion-item>
+
+    <ion-modal [keepContentsMounted]="true">
+      <ng-template>
+        <ion-datetime
+          id="date_of_birth"
+          presentation="date"
+          [ngModel]="dateOfBirth()"
+          (ngModelChange)="dateOfBirth.set($event)"
+          [max]="today"
+        ></ion-datetime>
+      </ng-template>
+    </ion-modal>
+  </ion-list>
+
+  <ion-button expand="block" class="ion-margin" [disabled]="!formValid()" (click)="submit()">
+    Registrieren
+  </ion-button>
+
+  <ion-button fill="clear" expand="block" (click)="goToLogin()">
+    Schon registriert? Jetzt einloggen
+  </ion-button>
 </ion-content>

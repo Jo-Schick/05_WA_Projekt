@@ -1,0 +1,70 @@
+.container {
+  border-radius: 20px;
+  border: 1.5px solid var(--ion-color-light-shade);
+  background-color: var(--ion-color-light);
+  cursor: pointer;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px;
+}
+
+.reading-card-header {
+  display: flex;
+  gap: 12px;
+}
+
+.reading-card-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+
+  .title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.2rem !important;
+    color: var(--ion-color-dark);
+  }
+
+  .author {
+    margin: 0;
+    font-size: 0.8rem !important;
+    font-weight: 500;
+    color: var(--ion-color-medium);
+  }
+
+  .progress-text {
+    margin: auto 0 0 auto;
+    font-size: 0.9rem !important;
+    font-weight: 600;
+    color: var(--ion-color-primary);
+  }
+}
+
+.progress-bar-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ion-color-step-200, #ddd);
+  margin: 0;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--ion-color-primary);
+  border-radius: 3px;
+}
+
+.reading-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.reading-card-actions ion-button {
+  flex: 1;
+  margin-top: 5px;
+}

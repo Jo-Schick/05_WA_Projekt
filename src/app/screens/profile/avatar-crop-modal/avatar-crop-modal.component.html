@@ -8,22 +8,16 @@
 </ion-header>
 
 <ion-content>
-
     <image-cropper
-            [imageFile]="imageFile"
-            [maintainAspectRatio]="true"
-            [aspectRatio]="1"
-            format="png"
-            [resizeToWidth]="512"
-            [roundCropper]="true"
-            (imageCropped)="imageCropped($event)">
+        [imageFile]="imageFile"
+        [maintainAspectRatio]="true"
+        [aspectRatio]="1"
+        format="png"
+        [resizeToWidth]="512"
+        [roundCropper]="true"
+        (imageCropped)="imageCropped($event)"
+    >
     </image-cropper>
 
-    <ion-button
-            expand="block"
-            class="ion-margin"
-            (click)="save()">
-        Speichern
-    </ion-button>
-
+    <ion-button expand="block" class="ion-margin" (click)="save()"> Speichern </ion-button>
 </ion-content>

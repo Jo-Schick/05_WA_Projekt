@@ -1,102 +1,135 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
-
-import {
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonIcon,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonSegment,
-  IonSegmentButton,
-  IonSpinner,
-  IonTitle,
-  IonToolbar,
-  ModalController,
-} from '@ionic/angular';
-import { FormsModule } from '@angular/forms';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { addIcons } from 'ionicons';
-import { addCircle } from 'ionicons/icons';
-import { BooksService } from '../../core/services/supabase/books.service';
-import { AddBookModalPage } from '../add-book/add-book-modal.page';
-
-@Component({
-  selector: 'app-library',
-  standalone: true,
-  templateUrl: './library.page.html',
-  styleUrls: ['./library.page.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    FormsModule,
+import {
+    IonButton,
     IonContent,
     IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonButtons,
-    IonButton,
-    IonIcon,
-    IonLabel,
-    IonItem,
     IonSpinner,
-    IonSegment,
-    IonSegmentButton,
-    IonList,
-  ],
+    IonText,
+    IonTitle,
+    IonToolbar,
+    ModalController,
+} from '@ionic/angular';
+
+import {
+    BooksService,
+    LibraryEntry,
+    ReadingStatus,
+    STATUS_ORDER,
+    STATUS_COLORS,
+    STATUS_LABELS,
+} from '../../core/services/supabase/books.service';
+import { CollectionsService } from '../../core/services/supabase/collections.service';
+import { AddBookModalPage } from '../add-book/add-book-modal.page';
+import { ListHeaderComponent } from '../../shared/components/list-header/list-header.component';
+import { HorizontalBookListComponent } from '../../shared/components/horizontal-book-list/horizontal-book-list.component';
+
+const COLLECTION_COLORS = [
+    '#C67139',
+    '#B2622D',
+    '#9E5424',
+    '#8C491A',
+    '#A8553F',
+    '#7A8A5E',
+    '#6B7B50',
+    '#5A6A43',
+    '#4E5C3A',
+    '#645C50',
+];
+
+function hashName(name: string): number {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) {
+        hash += name.charCodeAt(i);
+    }
+    return hash;
+}
+
+@Component({
+    selector: 'app-library',
+    standalone: true,
+    templateUrl: './library.page.html',
+    styleUrls: ['./library.page.scss'],
+    imports: [
+        IonContent,
+        IonHeader,
+        IonToolbar,
+        IonTitle,
+        IonSpinner,
+        IonText,
+        IonButton,
+        ListHeaderComponent,
+        HorizontalBookListComponent,
+    ],
 })
 export class LibraryPage implements OnInit {
-  private readonly router = inject(Router);
-  private readonly booksService = inject(BooksService);
-  private modalCtrl = inject(ModalController);
+    readonly isLoading = signal(true);
+    protected readonly STATUS_ORDER = STATUS_ORDER;
+    protected readonly statusLabels = STATUS_LABELS;
+    protected readonly statusColors = STATUS_COLORS;
 
-  groupedBooks: Record<string, any[]> = {};
-  selectedFilter: string = 'all';
-  isLoading = true;
+    private readonly router = inject(Router);
+    private readonly booksService = inject(BooksService);
+    private readonly collectionsService = inject(CollectionsService);
+    private readonly modalCtrl = inject(ModalController);
 
-  statusOrder = ['want_to_read', 'reading', 'finished'];
+    readonly groupedBooks = computed(() => this.booksService.libraryByStatus());
+    readonly collections = computed(() => this.collectionsService.collectionsWithBooks());
 
-  constructor() {
-    addIcons({ addCircle });
-  }
+    readonly totalBookCount = computed(() =>
+        STATUS_ORDER.reduce((sum, status) => sum + (this.groupedBooks()[status]?.length ?? 0), 0),
+    );
 
-  async ngOnInit() {
-    await this.loadLibrary();
-  }
+    readonly listCount = computed(() => STATUS_ORDER.length + this.collections().length);
 
-  async loadLibrary() {
-    this.isLoading = true;
-    try {
-      this.groupedBooks = await this.booksService.getUserLibraryGrouped();
-    } finally {
-      this.isLoading = false;
+    async ngOnInit() {
+        await this.load();
     }
-  }
 
-  getVisibleStatuses(): string[] {
-    if (this.selectedFilter === 'all') {
-      return this.statusOrder;
+    async ionViewWillEnter() {
+        await this.load();
     }
-    return [this.selectedFilter];
-  }
 
-  async goToAddBook() {
-    const modal = await this.modalCtrl.create({
-      component: AddBookModalPage,
-      presentingElement: document.querySelector('ion-router-outlet')!,
-    });
-
-    await modal.present();
-
-    const { data } = await modal.onDidDismiss();
-
-    if (data?.refresh) {
-      await this.loadLibrary();
+    goToDetail(userBookId: string) {
+        this.router.navigate(['/library/book', userBookId]);
     }
-  }
 
-  goToDetail(id: string) {
-    this.router.navigate(['/library/book', id]);
-  }
+    goToStatusList(status: ReadingStatus) {
+        this.router.navigate(['/library'], { queryParams: { filter: status } });
+    }
+
+    goToCollection(collectionId: string) {
+        // TODO: Navigation zur geplanten List-Detail-Page für Collections.
+        this.router.navigate(['/library'], { queryParams: { collectionId } });
+    }
+
+    async createNewList() {
+        // TODO: Modal/Prompt zur Namenseingabe, dann collectionsService.createCollection(name)
+    }
+
+    async goToAddBook() {
+        const modal = await this.modalCtrl.create({
+            component: AddBookModalPage,
+            presentingElement: document.querySelector('ion-router-outlet')!,
+        });
+
+        await modal.present();
+        await modal.onDidDismiss();
+    }
+
+    protected collectionColor(name: string): string {
+        return COLLECTION_COLORS[hashName(name) % COLLECTION_COLORS.length];
+    }
+
+    private async load() {
+        this.isLoading.set(true);
+        try {
+            await Promise.all([
+                this.booksService.refreshLibrary(),
+                this.collectionsService.refreshCollections(),
+            ]);
+        } finally {
+            this.isLoading.set(false);
+        }
+    }
 }

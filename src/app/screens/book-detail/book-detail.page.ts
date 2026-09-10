@@ -1,142 +1,179 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
-
-import {
-  IonBackButton,
-  IonButton,
-  IonButtons,
-  IonContent,
-  IonHeader,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonTitle,
-  IonToolbar,
-  IonTextarea,
-  IonSelect,
-  IonSelectOption,
-  IonProgressBar,
-  IonText,
-  IonIcon,
-  IonInput,
-} from '@ionic/angular';
-import { ActivatedRoute } from '@angular/router';
-import { BooksService } from '../../core/services/supabase/books.service';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import {
+    IonBackButton,
+    IonButton,
+    IonButtons,
+    IonContent,
+    IonHeader,
+    IonIcon,
+    IonInput,
+    IonItem,
+    IonLabel,
+    IonList,
+    IonProgressBar,
+    IonSelect,
+    IonSelectOption,
+    IonSpinner,
+    IonText,
+    IonTextarea,
+    IonTitle,
+    IonToolbar,
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { star, starOutline } from 'ionicons/icons';
 
+import { BooksService, ReadingStatus } from '../../core/services/supabase/books.service';
+
+const STARS = [1, 2, 3, 4, 5] as const;
+
+const STATUS_LABELS: Record<ReadingStatus, string> = {
+    want_to_read: 'Merkliste',
+    sub: 'SUB',
+    reading: 'Lese ich',
+    finished: 'Gelesen',
+};
+
+const LANGUAGE_LABELS: Record<string, string> = {
+    de: 'Deutsch',
+    en: 'Englisch',
+    fr: 'Französisch',
+    es: 'Spanisch',
+    it: 'Italienisch',
+};
+
 @Component({
-  selector: 'app-book-detail',
-  standalone: true,
-  templateUrl: './book-detail.page.html',
-  styleUrls: ['./book-detail.page.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    FormsModule,
-    IonContent,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonButtons,
-    IonButton,
-    IonBackButton,
-    IonList,
-    IonItem,
-    IonLabel,
-    IonTextarea,
-    IonSelect,
-    IonSelectOption,
-    IonProgressBar,
-    IonText,
-    IonIcon,
-    IonInput,
-  ],
+    selector: 'app-book-detail',
+    standalone: true,
+    templateUrl: './book-detail.page.html',
+    styleUrls: ['./book-detail.page.scss'],
+    imports: [
+        FormsModule,
+        IonContent,
+        IonHeader,
+        IonToolbar,
+        IonTitle,
+        IonButtons,
+        IonButton,
+        IonBackButton,
+        IonList,
+        IonItem,
+        IonLabel,
+        IonTextarea,
+        IonSelect,
+        IonSelectOption,
+        IonIcon,
+        IonInput,
+        IonSpinner,
+    ],
 })
 export class BookDetailPage implements OnInit {
-  private readonly route = inject(ActivatedRoute);
-  private readonly booksService = inject(BooksService);
+    private readonly route = inject(ActivatedRoute);
+    private readonly booksService = inject(BooksService);
 
-  bookId!: string;
-  book: any;
+    private readonly userBookId = this.route.snapshot.paramMap.get('id')!;
 
-  isEditMode = false;
+    readonly isLoading = signal(true);
+    readonly isEditMode = signal(false);
 
-  constructor() {
-    addIcons({ star, starOutline });
-  }
+    readonly title = signal('');
+    readonly authors = signal('');
+    // publisher existiert nicht in public_books - Spalte müsste ergänzt werden, falls benötigt.
+    readonly publisher = signal<string | null>(null);
+    readonly coverUrl = signal<string | null>(null);
+    // TODO: `progress` gibt es aktuell nicht in user_books. Muss als Spalte
+    // ergänzt werden (z.B. `current_page numeric`), bevor das hier wieder
+    // funktionale Bedeutung hat. Bis dahin bewusst nicht angebunden.
+    // readonly progress = signal(0);
 
-  async ngOnInit() {
-    this.bookId = this.route.snapshot.paramMap.get('id')!;
-    await this.load();
-  }
+    readonly status = signal<ReadingStatus>('want_to_read');
+    readonly rating = signal<number | null>(null);
+    readonly notes = signal<string | null>(null);
+    readonly language = signal<string | null>(null);
+    readonly pageCount = signal<number | null>(null);
+    readonly format = signal<string | null>(null);
+    readonly startedAt = signal<string | null>(null);
+    readonly finishedAt = signal<string | null>(null);
 
-  async load() {
-    try {
-      this.book = await this.booksService.getUserBookById(this.bookId);
-    } catch (e) {
-      console.error('Load failed:', e);
+    readonly stars = STARS;
+
+    constructor() {
+        addIcons({ star, starOutline });
     }
-  }
 
-  /* ================= RATING ================= */
-
-  setRating(value: number) {
-    this.book.rating = value;
-  }
-
-  get stars(): number[] {
-    return [1, 2, 3, 4, 5];
-  }
-
-  /* ================= PROGRESS ================= */
-
-  getProgressPercent(): number {
-    if (!this.book?.progress) return 0;
-    return Math.min(this.book.progress, 100);
-  }
-
-  /* ================= EDIT ================= */
-
-  toggleEdit() {
-    if (this.isEditMode) {
-      this.save();
-    } else {
-      this.isEditMode = true;
+    async ngOnInit() {
+        await this.load();
     }
-  }
 
-  async save() {
-    await this.booksService.updateUserBook(this.bookId, {
-      status: this.book.status,
-      rating: this.book.rating,
-      notes: this.book.notes,
-      language: this.book.language,
-      page_count: this.book.page_count,
-    });
+    async load() {
+        this.isLoading.set(true);
+        try {
+            const book = await this.booksService.getUserBookById(this.userBookId);
 
-    this.isEditMode = false;
-  }
+            this.title.set(book.publicBook.title);
+            this.authors.set(book.publicBook.authors.join(', '));
 
-  getLanguageLabel(code?: string): string {
-    if (!code) return '—';
+            // Aktuell nur das öffentliche (geteilte) Cover angebunden.
+            // TODO: Falls ein privates Cover gesetzt ist (book.privateCoverExtension),
+            // müsste das über einen authentifizierten Download analog zu
+            // AvatarService.downloadAvatar() geladen werden - dafür gibt es
+            // noch keinen BookCoverService. Bis dahin: öffentliches Cover als Fallback.
 
-    const map: Record<string, string> = {
-      de: 'Deutsch',
-      en: 'Englisch',
-      fr: 'Französisch',
-      es: 'Spanisch',
-      it: 'Italienisch',
-    };
+            this.status.set(book.status);
+            this.rating.set(book.rating);
+            this.notes.set(book.notes);
+            this.language.set(book.language);
+            this.pageCount.set(book.pageCount);
+            this.format.set(book.format);
+            this.startedAt.set(book.startedAt);
+            this.finishedAt.set(book.finishedAt);
+        } catch (e) {
+            console.error('Load failed:', e);
+        } finally {
+            this.isLoading.set(false);
+        }
+    }
 
-    return map[code] ?? code.toUpperCase();
-  }
+    /* ================= RATING ================= */
 
-  getStatusLabel(status: string): string {
-    const map: Record<string, string> = {
-      want_to_read: 'Merkliste',
-      reading: 'Lese ich',
-      finished: 'Gelesen',
-    };
-    return map[status] ?? status;
-  }
+    setRating(value: number) {
+        this.rating.set(value);
+    }
+
+    /* ================= EDIT ================= */
+
+    toggleEdit() {
+        if (this.isEditMode()) {
+            this.save();
+        } else {
+            this.isEditMode.set(true);
+        }
+    }
+
+    async save() {
+        await this.booksService.updateUserBook(this.userBookId, {
+            reading_status: this.status(),
+            rating: this.rating(),
+            notes: this.notes(),
+            language: this.language(),
+            page_count: this.pageCount(),
+            format: this.format(),
+            started_at: this.startedAt(),
+            finished_at: this.finishedAt(),
+        });
+
+        this.isEditMode.set(false);
+    }
+
+    /* ================= LABELS ================= */
+
+    getLanguageLabel(code: string | null): string {
+        if (!code) return '—';
+        return LANGUAGE_LABELS[code] ?? code.toUpperCase();
+    }
+
+    getStatusLabel(status: ReadingStatus): string {
+        return STATUS_LABELS[status] ?? status;
+    }
 }

@@ -1,28 +1,32 @@
-import {inject, Injectable} from "@angular/core";
-import {HttpClient} from "@angular/common/http";
-import {firstValueFrom} from "rxjs";
-import {GoogleBook, GoogleBooksApiResponse} from "../../models/google-book.model";
-import {environment} from "../../../../environments/environment";
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
-@Injectable({providedIn: 'root'})
+import { environment } from '../../../../environments/environment';
+import { GoogleBook, GoogleBooksApiResponse } from '../../models/google-book.model';
+import { SupabaseClientService } from '../supabase/supabase-client.service';
+
+@Injectable({ providedIn: 'root' })
 export class GoogleBooksService {
-
     private readonly http = inject(HttpClient);
+    private readonly supabase = inject(SupabaseClientService).client;
 
-    /* ================= SEARCH ================= */
+    private readonly baseUrl = `${environment.supabaseUrl}/functions/v1/google-books-search`;
 
-    async search(query: string, startIndex: number = 0, maxResults: number = 20): Promise<GoogleBook[]> {
+    async search(query: string, startIndex = 0, maxResults = 20): Promise<GoogleBook[]> {
+        const { data } = await this.supabase.auth.getSession();
+
+        if (!data.session) {
+            throw new Error('Not authenticated');
+        }
 
         const encoded = encodeURIComponent(query);
-
-        const url = `https://www.googleapis.com/books/v1/volumes` +
-            `?q=${encoded}` +
-            `&startIndex=${startIndex}` +
-            `&maxResults=${maxResults}` +
-            `&key=${environment.googleBooksApiKey}`;
+        const url = `${this.baseUrl}?q=${encoded}&startIndex=${startIndex}&maxResults=${maxResults}`;
 
         const response = await firstValueFrom(
-            this.http.get<GoogleBooksApiResponse>(url)
+            this.http.get<GoogleBooksApiResponse>(url, {
+                headers: { Authorization: `Bearer ${data.session.access_token}` },
+            }),
         );
 
         return response.items ?? [];
@@ -34,11 +38,7 @@ export class GoogleBooksService {
 
     /* ================= COVER ================= */
 
-    async findCoverByTitleAndAuthor(
-        title: string,
-        authors?: string[]
-    ): Promise<string | null> {
-
+    async findCoverByTitleAndAuthor(title: string, authors?: string[]): Promise<string | null> {
         if (!title) return null;
 
         const query = `${title} ${authors?.[0] ?? ''}`.trim();
@@ -47,27 +47,22 @@ export class GoogleBooksService {
 
         if (!results.length) return null;
 
-        const bestMatch = results.find(r =>
-            r.volumeInfo?.imageLinks &&
-            r.volumeInfo?.title?.toLowerCase() === title.toLowerCase()
+        const bestMatch = results.find(
+            (r) =>
+                r.volumeInfo?.imageLinks &&
+                r.volumeInfo?.title?.toLowerCase() === title.toLowerCase(),
         );
 
         return this.getBestCover(bestMatch ?? null);
     }
 
     getBestCover(book: GoogleBook | null): string | null {
-
         if (!book) return null;
 
         const links = book.volumeInfo?.imageLinks;
         if (!links) return null;
 
-        const url =
-            links.extraLarge ||
-            links.large ||
-            links.medium ||
-            links.thumbnail ||
-            null;
+        const url = links.extraLarge || links.large || links.medium || links.thumbnail || null;
 
         return url ? url.replace(/^http:\/\//i, 'https://') : null;
     }

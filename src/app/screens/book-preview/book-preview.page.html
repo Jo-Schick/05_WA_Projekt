@@ -1,25 +1,27 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button default-href="/library" text="Zurück"> </ion-back-button>
+      <ion-back-button (click)="goBack()" text="Zurück"> </ion-back-button>
     </ion-buttons>
     <ion-title>Buch hinzufügen</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <!-- Hauptcover -->
-  @if (selectedCover) {
+  @if (selectedCover()) {
     <div class="cover-wrapper">
-      <img [src]="selectedCover" class="cover-preview" />
+      <img [src]="selectedCover()" class="cover-preview" />
     </div>
   }
 
-  <!-- Cover Picker -->
-  @if (availableCovers.length > 1) {
+  @if (availableCovers().length > 1) {
     <div class="cover-selector">
-      @for (cover of availableCovers; track cover) {
-        <img [src]="cover" (click)="selectCover(cover)" [class.active]="cover === selectedCover" />
+      @for (cover of availableCovers(); track cover) {
+        <img
+          [src]="cover"
+          (click)="selectCover(cover)"
+          [class.active]="cover === selectedCover()"
+        />
       }
     </div>
   }
@@ -27,65 +29,63 @@
   <ion-list [inset]="true">
     <ion-item lines="none">
       <ion-label>
-        <h1 class="book-title">{{ title }}</h1>
-        @if (subtitle) {
-          <p class="book-subtitle">
-            {{ subtitle }}
-          </p>
+        <h1 class="book-title">{{ title() }}</h1>
+        @if (subtitle()) {
+          <p class="book-subtitle">{{ subtitle() }}</p>
         }
       </ion-label>
     </ion-item>
 
-    @if (authors) {
+    @if (authors()) {
       <ion-item>
         <ion-label>
           <strong>Autor(en)</strong>
-          <p>{{ authors }}</p>
+          <p>{{ authors() }}</p>
         </ion-label>
       </ion-item>
     }
 
-    @if (publisher) {
+    @if (publisher()) {
       <ion-item>
         <ion-label>
           <strong>Verlag</strong>
-          <p>{{ publisher }}</p>
+          <p>{{ publisher() }}</p>
         </ion-label>
       </ion-item>
     }
 
-    @if (publishedDate) {
+    @if (publishedDate()) {
       <ion-item>
         <ion-label>
           <strong>Erscheinungsdatum</strong>
-          <p>{{ publishedDate }}</p>
+          <p>{{ publishedDate() }}</p>
         </ion-label>
       </ion-item>
     }
 
-    @if (language) {
+    @if (language()) {
       <ion-item>
         <ion-label>
           <strong>Sprache</strong>
-          <p>{{ language }}</p>
+          <p>{{ language() }}</p>
         </ion-label>
       </ion-item>
     }
 
-    @if (pageCount) {
+    @if (pageCount()) {
       <ion-item>
         <ion-label>
           <strong>Seitenzahl</strong>
-          <p>{{ pageCount }}</p>
+          <p>{{ pageCount() }}</p>
         </ion-label>
       </ion-item>
     }
 
-    @if (isbn) {
+    @if (isbn()) {
       <ion-item>
         <ion-label>
           <strong>ISBN</strong>
-          <p>{{ isbn }}</p>
+          <p>{{ isbn() }}</p>
         </ion-label>
       </ion-item>
     }

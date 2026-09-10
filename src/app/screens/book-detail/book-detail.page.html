@@ -7,81 +7,104 @@
     <ion-title>Details</ion-title>
 
     <ion-buttons slot="end">
-      <ion-button (click)="toggleEdit()">
-        {{ isEditMode ? 'Speichern' : 'Bearbeiten' }}
-      </ion-button>
+      @if (!isLoading()) {
+        <ion-button (click)="toggleEdit()">
+          {{ isEditMode() ? 'Speichern' : 'Bearbeiten' }}
+        </ion-button>
+      }
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-@if (book) {
+@if (isLoading()) {
   <ion-content>
-    <!-- Cover -->
-    @if (book.cover_url) {
+    <div style="text-align: center; margin-top: 40px">
+      <ion-spinner></ion-spinner>
+    </div>
+  </ion-content>
+}
+
+@if (!isLoading()) {
+  <ion-content>
+    @if (coverUrl()) {
       <div class="cover-wrapper">
-        <img [src]="book.cover_url" class="cover-image" />
+        <img [src]="coverUrl()" [alt]="title()" class="cover-image" />
       </div>
     }
-    <!-- Progress (read only) -->
-    <div class="progress-wrapper">
-      <ion-progress-bar [value]="getProgressPercent() / 100"> </ion-progress-bar>
-      <ion-text color="medium" class="progress-text"> {{ book.progress ?? 0 }} % </ion-text>
-    </div>
-    <!-- Rating (immer interaktiv) -->
+
+    <!-- TODO: Lesefortschritt entfernt - `current_page` existiert noch
+         nicht in user_books. Progress-Bar hier wieder ergänzen, sobald
+         die Spalte da ist. -->
+
     <ion-item lines="none">
       <ion-label>Bewertung</ion-label>
       <div class="stars">
         @for (starValue of stars; track starValue) {
           <ion-icon
-            [name]="starValue <= (book.rating ?? 0) ? 'star' : 'star-outline'"
+            [name]="starValue <= (rating() ?? 0) ? 'star' : 'star-outline'"
             (click)="setRating(starValue)"
             class="star-icon"
-          >
-          </ion-icon>
+          ></ion-icon>
         }
       </div>
     </ion-item>
+
     <ion-list>
       <ion-item>
         <ion-label>
-          <h2>{{ book.works.title }}</h2>
-          <p>{{ book.works.authors }}</p>
-          <p class="ion-text-color-medium">
-            {{ book.works.publisher || '—' }}
-          </p>
+          <h2>{{ title() }}</h2>
+          <p>{{ authors() }}</p>
         </ion-label>
       </ion-item>
-      <!-- Status -->
+
       <ion-item>
         <ion-label>Status</ion-label>
-        @if (isEditMode) {
-          <ion-select [(ngModel)]="book.status">
-            <ion-select-option value="want_to_read"> Merkliste </ion-select-option>
-            <ion-select-option value="reading"> Lese ich </ion-select-option>
-            <ion-select-option value="finished"> Gelesen </ion-select-option>
+        @if (isEditMode()) {
+          <ion-select [ngModel]="status()" (ngModelChange)="status.set($event)">
+            <ion-select-option value="want_to_read">Merkliste</ion-select-option>
+            <ion-select-option value="sub">SUB</ion-select-option>
+            <ion-select-option value="reading">Lese ich</ion-select-option>
+            <ion-select-option value="finished">Gelesen</ion-select-option>
           </ion-select>
         }
-        @if (!isEditMode) {
-          <ion-label>
-            {{ getStatusLabel(book.status) }}
-          </ion-label>
+        @if (!isEditMode()) {
+          <ion-label>{{ getStatusLabel(status()) }}</ion-label>
         }
       </ion-item>
+
       <ion-item>
         <ion-label>Seiten</ion-label>
-        @if (isEditMode) {
-          <ion-input type="number" [(ngModel)]="book.page_count"> </ion-input>
+        @if (isEditMode()) {
+          <ion-input
+            type="number"
+            [ngModel]="pageCount()"
+            (ngModelChange)="pageCount.set($event)"
+          ></ion-input>
         }
-        @if (!isEditMode) {
-          <ion-label>
-            {{ book.page_count || '—' }}
-          </ion-label>
+        @if (!isEditMode()) {
+          <ion-label>{{ pageCount() || '—' }}</ion-label>
         }
       </ion-item>
+
+      <ion-item>
+        <ion-label>Format</ion-label>
+        @if (isEditMode()) {
+          <ion-input
+            type="text"
+            [ngModel]="format()"
+            (ngModelChange)="format.set($event)"
+            placeholder="z.B. Taschenbuch, E-Book"
+          ></ion-input>
+        }
+        @if (!isEditMode()) {
+          <ion-label>{{ format() || '—' }}</ion-label>
+        }
+      </ion-item>
+
       <ion-item>
         <ion-label>Sprache</ion-label>
-        @if (isEditMode) {
-          <ion-select [(ngModel)]="book.language">
+        @if (isEditMode()) {
+          <ion-select [ngModel]="language()" (ngModelChange)="language.set($event)">
             <ion-select-option value="de">Deutsch</ion-select-option>
             <ion-select-option value="en">Englisch</ion-select-option>
             <ion-select-option value="fr">Französisch</ion-select-option>
@@ -89,22 +112,21 @@
             <ion-select-option value="it">Italienisch</ion-select-option>
           </ion-select>
         }
-        @if (!isEditMode) {
-          <ion-label>
-            {{ getLanguageLabel(book.language) }}
-          </ion-label>
+        @if (!isEditMode()) {
+          <ion-label>{{ getLanguageLabel(language()) }}</ion-label>
         }
       </ion-item>
-      <!-- Notizen -->
+
       <ion-item>
         <ion-label position="stacked">Notizen</ion-label>
-        @if (isEditMode) {
-          <ion-textarea [(ngModel)]="book.notes"> </ion-textarea>
+        @if (isEditMode()) {
+          <ion-textarea
+            [ngModel]="notes()"
+            (ngModelChange)="notes.set($event)"
+          ></ion-textarea>
         }
-        @if (!isEditMode) {
-          <ion-label>
-            {{ book.notes || '—' }}
-          </ion-label>
+        @if (!isEditMode()) {
+          <ion-label>{{ notes() || '—' }}</ion-label>
         }
       </ion-item>
     </ion-list>

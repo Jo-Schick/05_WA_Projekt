@@ -1,9 +1,26 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideHttpClient, withXhr } from '@angular/common/http';
+import {
+    ApplicationConfig,
+    provideBrowserGlobalErrorListeners,
+    provideZoneChangeDetection,
+} from '@angular/core';
+import {
+    PreloadAllModules,
+    provideRouter,
+    RouteReuseStrategy,
+    withPreloading,
+} from '@angular/router';
+import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
 import { routes } from './app.routes';
-import { provideIonicAngular } from '@ionic/angular';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes), provideIonicAngular({})],
+    providers: [
+        provideBrowserGlobalErrorListeners(),
+        provideZoneChangeDetection(),
+        { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
+        provideIonicAngular({ mode: 'ios' }),
+        provideHttpClient(withXhr()),
+        provideRouter(routes, withPreloading(PreloadAllModules)),
+    ],
 };

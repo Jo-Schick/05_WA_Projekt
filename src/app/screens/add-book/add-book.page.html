@@ -14,8 +14,7 @@
     </ion-toolbar>
   </ion-header>
 
-  <!-- Segment -->
-  <ion-segment [(ngModel)]="searchMode" (ionChange)="onModeChange()">
+  <ion-segment [ngModel]="searchMode()" (ngModelChange)="searchMode.set($event)" (ionChange)="onModeChange()">
     <ion-segment-button value="normal">
       <ion-label>Suche</ion-label>
     </ion-segment-button>
@@ -24,55 +23,43 @@
     </ion-segment-button>
   </ion-segment>
 
-  <!-- Search -->
   <ion-item lines="none">
     <ion-searchbar
-      [(ngModel)]="searchTerm"
+      [ngModel]="searchTerm()"
+      (ngModelChange)="searchTerm.set($event)"
       (keyup.enter)="searchBooks()"
       (ionClear)="clearResults()"
-      [placeholder]="searchMode === 'isbn' ? 'ISBN eingeben' : 'Titel, Autor'"
+      [placeholder]="searchMode() === 'isbn' ? 'ISBN eingeben' : 'Titel, Autor'"
     >
     </ion-searchbar>
 
-    @if (searchMode === 'isbn') {
+    @if (searchMode() === 'isbn') {
       <ion-button (click)="openBarcodeScanner()">
         <ion-icon name="barcode-outline"></ion-icon>
       </ion-button>
     }
   </ion-item>
 
-  <!-- Skeleton -->
-  @if (isLoading) {
+  @if (isLoading()) {
     <ion-list>
-      @for (_ of skeletonArray; track _) {
+      @for (_ of skeletonArray; track $index) {
         <ion-item>
           <div slot="start" style="width: 60px">
-            <ion-skeleton-text
-              [animated]="true"
-              style="width: 60px; height: 90px; border-radius: 6px"
-            >
-            </ion-skeleton-text>
+            <ion-skeleton-text [animated]="true" style="width: 60px; height: 90px; border-radius: 6px"></ion-skeleton-text>
           </div>
           <ion-label>
-            <h2>
-              <ion-skeleton-text [animated]="true" style="width: 80%"></ion-skeleton-text>
-            </h2>
-            <p>
-              <ion-skeleton-text [animated]="true" style="width: 60%"></ion-skeleton-text>
-            </p>
-            <p>
-              <ion-skeleton-text [animated]="true" style="width: 40%"></ion-skeleton-text>
-            </p>
+            <h2><ion-skeleton-text [animated]="true" style="width: 80%"></ion-skeleton-text></h2>
+            <p><ion-skeleton-text [animated]="true" style="width: 60%"></ion-skeleton-text></p>
+            <p><ion-skeleton-text [animated]="true" style="width: 40%"></ion-skeleton-text></p>
           </ion-label>
         </ion-item>
       }
     </ion-list>
   }
 
-  <!-- Ergebnisse -->
-  @if (!isLoading && results.length > 0) {
+  @if (!isLoading() && results().length > 0) {
     <ion-list>
-      @for (book of results; track book) {
+      @for (book of results(); track book) {
         <ion-item [button]="true" (click)="selectBook(book)">
           <div class="book-cover" slot="start">
             @if (getCoverUrl(book)) {
@@ -85,27 +72,21 @@
             <h2>{{ book.volumeInfo.title }}</h2>
             <p>{{ book.volumeInfo.authors?.join(', ') }}</p>
             @if (book.volumeInfo.publishedDate) {
-              <p>
-                {{ book.volumeInfo.publishedDate }}
-              </p>
+              <p>{{ book.volumeInfo.publishedDate }}</p>
             }
           </ion-label>
         </ion-item>
       }
     </ion-list>
   }
-  @if (!isLoading && results.length > 0) {
+  @if (!isLoading() && results().length > 0) {
     <ion-infinite-scroll threshold="100px" (ionInfinite)="loadMore($event)">
-      <ion-infinite-scroll-content
-        loadingSpinner="dots"
-        loadingText="Weitere Bücher werden geladen..."
-      >
+      <ion-infinite-scroll-content loadingSpinner="dots" loadingText="Weitere Bücher werden geladen...">
       </ion-infinite-scroll-content>
     </ion-infinite-scroll>
   }
 
-  <!-- Empty State -->
-  @if (noResults) {
+  @if (noResults()) {
     <div>
       <p style="text-align: center; margin-top: 24px">Keine Ergebnisse gefunden</p>
     </div>

@@ -1,107 +1,110 @@
-import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
-import { AuthService } from '../../../core/services/supabase/auth.service';
 import {
-  IonButton,
-  IonContent,
-  IonHeader,
-  IonInput,
-  IonItem,
-  IonLabel,
-  IonList,
-  IonTitle,
-  IonToolbar,
-  LoadingController,
-  ToastController,
-} from '@ionic/angular';
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+    OnInit,
+    signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
-
-@Component({
-  selector: 'app-login',
-  templateUrl: './login.page.html',
-  styleUrls: ['./login.page.scss'],
-  imports: [
+import { Router } from '@angular/router';
+import {
     IonButton,
+    IonContent,
+    IonHeader,
+    IonInput,
     IonItem,
     IonLabel,
-    IonInput,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonContent,
     IonList,
-    FormsModule,
-  ],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: true,
+    IonTitle,
+    IonToolbar,
+    LoadingController,
+    ToastController,
+} from '@ionic/angular';
+
+import { AuthService } from '../../../core/services/supabase/auth.service';
+
+@Component({
+    selector: 'app-login',
+    templateUrl: './login.page.html',
+    styleUrls: ['./login.page.scss'],
+    imports: [
+        IonButton,
+        IonItem,
+        IonLabel,
+        IonInput,
+        IonHeader,
+        IonToolbar,
+        IonTitle,
+        IonContent,
+        IonList,
+        FormsModule,
+    ],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    standalone: true,
 })
 export class LoginPage implements OnInit {
-  private readonly authService = inject(AuthService);
-  private readonly router = inject(Router);
-  private readonly loadingCtrl = inject(LoadingController);
-  private readonly toastCtrl = inject(ToastController);
+    private readonly authService = inject(AuthService);
+    private readonly router = inject(Router);
+    private readonly loadingCtrl = inject(LoadingController);
+    private readonly toastCtrl = inject(ToastController);
 
-  email = '';
-  password = '';
+    readonly email = signal('jonas.schick72@icloud.com');
+    readonly password = signal('12345678');
 
-  async ngOnInit() {
-    if (await this.authService.isAuthenticated()) {
-      this.goToLibrary();
+    readonly formValid = computed(() => this.email().length > 5 && this.password().length >= 6);
+
+    async ngOnInit() {
+        if (await this.authService.isAuthenticated()) {
+            this.goToLibrary();
+        }
     }
-  }
 
-  get formValid(): boolean {
-    return this.email.length > 5 && this.password.length >= 6;
-  }
+    async submit() {
+        if (!this.formValid()) return;
 
-  async submit() {
-    if (!this.formValid) return;
+        const loader = await this.loadingCtrl.create({});
+        await loader.present();
 
-    const loader = await this.loadingCtrl.create({});
-    await loader.present();
+        try {
+            const { data, error } = await this.authService.signIn(this.email(), this.password());
+            if (error) throw error;
 
-    try {
-      const { data, error } = await this.authService.signIn(this.email, this.password);
+            const user = data.user;
 
-      if (error) throw error;
+            if (!user?.email_confirmed_at) {
+                const toast = await this.toastCtrl.create({
+                    message: 'Bitte bestätige zuerst deine E-Mail-Adresse.',
+                    duration: 3000,
+                    color: 'danger',
+                });
+                await toast.present();
+                await this.authService.signOut();
+                return;
+            }
 
-      // Email Confirmation prüfen
-      const user = data.user;
-
-      if (!user?.email_confirmed_at) {
-        const toast = await this.toastCtrl.create({
-          message: 'Bitte bestätige zuerst deine E-Mail-Adresse.',
-          duration: 3000,
-          color: 'danger',
-        });
-        await toast.present();
-        await this.authService.signOut();
-        return;
-      }
-
-      // Erfolgreich eingeloggt
-      this.goToLibrary();
-    } catch (err: any) {
-      const toast = await this.toastCtrl.create({
-        message: 'Login fehlgeschlagen!',
-        duration: 3000,
-        color: 'danger',
-      });
-      await toast.present();
-    } finally {
-      loader.dismiss();
+            this.goToLibrary();
+        } catch (err: any) {
+            const toast = await this.toastCtrl.create({
+                message: 'Login fehlgeschlagen!',
+                duration: 3000,
+                color: 'danger',
+            });
+            await toast.present();
+        } finally {
+            await loader.dismiss();
+        }
     }
-  }
 
-  goToRegister() {
-    this.router.navigate(['/register']);
-  }
+    goToRegister() {
+        this.router.navigate(['/register']);
+    }
 
-  goToForgotPassword() {
-    this.router.navigate(['/forgot-password']);
-  }
+    goToForgotPassword() {
+        this.router.navigate(['/forgot-password']);
+    }
 
-  goToLibrary() {
-    this.router.navigate(['/library'], { replaceUrl: true });
-  }
+    goToLibrary() {
+        this.router.navigate(['/home'], { replaceUrl: true });
+    }
 }

@@ -1,11 +1,11 @@
-import {inject, Injectable} from "@angular/core";
-import {SupabaseClientService} from "./supabase-client.service";
-import {AuthService} from "./auth.service";
-import {ProfileService} from "./profile.service";
+import { inject, Injectable } from '@angular/core';
 
-@Injectable({providedIn: 'root'})
+import { AuthService } from './auth.service';
+import { ProfileService } from './profile.service';
+import { SupabaseClientService } from './supabase-client.service';
+
+@Injectable({ providedIn: 'root' })
 export class AvatarService {
-
     private static readonly BUCKET = 'avatars';
 
     private supabase = inject(SupabaseClientService).client;
@@ -13,36 +13,37 @@ export class AvatarService {
     private profileService = inject(ProfileService);
 
     /**
-     * Uploads a new avatar for the current user and returns its storage path.
-     *
-     * The storage key always carries a timestamp (`${userId}/${Date.now()}.<ext>`),
-     * so every upload lands on a brand new object instead of overwriting
-     * `avatar.jpg` in place. That's what makes "the new picture must show up
-     * immediately" trivial: there is no way for the browser, a CDN, or
-     * Supabase's own cache to ever serve a stale blob for a key that never
-     * existed before - no cache-busting query params needed.
+     * Uploads a new avatar for the current user, always overwriting the
+     * previous one at a fixed path (`${userId}/avatar.<ext>`). Cache-busting
+     * happens client-side via a `?v=<timestamp>` query param built from
+     * `avatarUpdatedAt`, not via a unique filename - so there's never a
+     * stale file left behind in storage to clean up.
      */
-    async uploadAvatar(file: File): Promise<string> {
+    async uploadAvatar(file: File): Promise<void> {
         const user = await this.auth.getUser();
         if (!user) throw new Error('No authenticated user');
 
-        const path = `${user.id}/${Date.now()}.${this.extensionOf(file) ?? 'jpg'}`;
+        const extension = this.extensionOf(file) ?? 'jpg';
+        const path = `${user.id}/avatar.${extension}`;
+        const previous = this.profileService.profile();
 
-        const {error} = await this.supabase.storage
+        const { error } = await this.supabase.storage
             .from(AvatarService.BUCKET)
-            .upload(path, file, {upsert: false, contentType: file.type});
+            .upload(path, file, { upsert: true, contentType: file.type });
 
         if (error) throw error;
 
-        const previous = await this.profileService.getProfile(user.id);
+        await this.profileService.updateProfile({
+            avatarExtension: extension,
+            avatarUpdatedAt: new Date().toISOString(),
+        });
 
-        await this.profileService.updateProfile({avatar_path: path});
-
-        if (previous?.avatar_path) {
-            await this.removeFromStorage(previous.avatar_path);
+        // Falls die Extension sich geändert hat (z.B. png -> jpg), liegt die
+        // alte Datei unter anderem Pfad und wird vom upsert oben nicht
+        // überschrieben - dann separat aufräumen.
+        if (previous?.avatarExtension && previous.avatarExtension !== extension) {
+            await this.removeFromStorage(`${user.id}/avatar.${previous.avatarExtension}`);
         }
-
-        return path;
     }
 
     /** Removes the current user's avatar, both in storage and in their profile. */
@@ -50,17 +51,19 @@ export class AvatarService {
         const user = await this.auth.getUser();
         if (!user) throw new Error('No authenticated user');
 
-        const current = await this.profileService.getProfile(user.id);
+        const current = this.profileService.profile();
+        if (!current?.avatarExtension) return;
 
-        await this.profileService.updateProfile({avatar_path: null});
+        await this.profileService.updateProfile({
+            avatarExtension: null,
+            avatarUpdatedAt: null,
+        });
 
-        if (current?.avatar_path) {
-            await this.removeFromStorage(current.avatar_path);
-        }
+        await this.removeFromStorage(`${user.id}/avatar.${current.avatarExtension}`);
     }
 
     async downloadAvatar(path: string): Promise<Blob | null> {
-        const {data, error} = await this.supabase.storage
+        const { data, error } = await this.supabase.storage
             .from(AvatarService.BUCKET)
             .download(path);
 
@@ -68,8 +71,7 @@ export class AvatarService {
     }
 
     private async removeFromStorage(path: string): Promise<void> {
-        // Best-effort cleanup of the previous file - must never block an
-        // otherwise successful upload/removal.
+        // Best-effort cleanup - must never block an otherwise successful upload/removal.
         try {
             await this.supabase.storage.from(AvatarService.BUCKET).remove([path]);
         } catch {

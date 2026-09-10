@@ -1,51 +1,84 @@
-import {inject, Injectable} from "@angular/core";
-import {SupabaseClientService} from "./supabase-client.service";
-import {Capacitor} from "@capacitor/core";
+import { inject, Injectable } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
 
-@Injectable({providedIn: 'root'})
+import { SupabaseClientService } from './supabase-client.service';
+import { BooksService } from './books.service';
+
+export interface SignUpProfileData {
+    username: string;
+    firstName: string;
+    lastName: string;
+    phoneNumber: string | null;
+    dateOfBirth: string | null;
+}
+
+@Injectable({ providedIn: 'root' })
 export class AuthService {
+    private supabase = inject(SupabaseClientService).client;
+    private readonly booksService = inject(BooksService);
 
-  private supabase = inject(SupabaseClientService).client;
+    async getUser() {
+        const { data } = await this.supabase.auth.getUser();
+        return data.user;
+    }
 
-  async getUser() {
-    const {data} = await this.supabase.auth.getUser();
-    return data.user;
-  }
+    async signIn(email: string, password: string) {
+        const result = await this.supabase.auth.signInWithPassword({ email, password });
 
-  async signIn(email: string, password: string) {
-    return this.supabase.auth.signInWithPassword({email, password});
-  }
+        if (!result.error) {
+            await this.booksService.initializeSync();
+        }
+        return result;
+    }
 
-  async signOut() {
-    return this.supabase.auth.signOut();
-  }
+    async signOut() {
+        await this.booksService.teardownSync();
+        return this.supabase.auth.signOut();
+    }
 
-  async signUp(email: string, password: string, username: string) {
-    const redirectUrl: string = Capacitor.isNativePlatform() ? 'capacitor://localhost' : window.location.origin;
-    return this.supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {username},
-        emailRedirectTo: redirectUrl
-      }
-    });
-  }
+    async signUp(email: string, password: string, profile: SignUpProfileData) {
+        const redirectUrl = Capacitor.isNativePlatform()
+            ? 'capacitor://localhost'
+            : window.location.origin;
 
-  async resetPasswordForEmail(email: string) {
-    return this.supabase.auth.resetPasswordForEmail(email);
-  }
+        const { data, error } = await this.supabase.auth.signUp({
+            email,
+            password,
+            options: { emailRedirectTo: redirectUrl },
+        });
 
-  async updatePassword(password: string) {
-    return this.supabase.auth.updateUser({password});
-  }
+        if (error || !data.user) return { data, error };
 
-  async isAuthenticated(): Promise<boolean> {
-    return !!(await this.getSession());
-  }
+        const { error: profileError } = await this.supabase.from('profiles').insert({
+            id: data.user.id,
+            username: profile.username,
+            first_name: profile.firstName,
+            last_name: profile.lastName,
+            phone_number: profile.phoneNumber,
+            date_of_birth: profile.dateOfBirth,
+        });
 
-  private async getSession() {
-    const {data} = await this.supabase.auth.getSession();
-    return data.session;
-  }
+        if (!profileError) {
+            await this.booksService.initializeSync();
+        }
+
+        return { data, error: profileError };
+    }
+
+    async resetPasswordForEmail(email: string) {
+        return this.supabase.auth.resetPasswordForEmail(email);
+    }
+
+    async updatePassword(password: string) {
+        return this.supabase.auth.updateUser({ password });
+    }
+
+    async isAuthenticated(): Promise<boolean> {
+        return !!(await this.getSession());
+    }
+
+    private async getSession() {
+        const { data } = await this.supabase.auth.getSession();
+        return data.session;
+    }
 }
