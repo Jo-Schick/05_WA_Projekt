@@ -3,8 +3,6 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth-guard';
 
 export const routes: Routes = [
-    /* ================= AUTH ================= */
-
     {
         path: 'login',
         loadComponent: () => import('./screens/auth/login/login.page').then((m) => m.LoginPage),
@@ -28,8 +26,6 @@ export const routes: Routes = [
                 (m) => m.ResetPasswordPage,
             ),
     },
-
-    /* ================= TABS SHELL ================= */
 
     {
         path: '',
@@ -100,16 +96,12 @@ export const routes: Routes = [
         ],
     },
 
-    /* ================= STANDALONE SCREENS ================= */
-
     {
         path: 'add-book',
         loadComponent: () =>
             import('./screens/add-book-modal/add-book-modal.page').then((m) => m.AddBookModalPage),
         canMatch: [authGuard],
     },
-
-    /* ================= FALLBACK ================= */
 
     {
         path: '**',

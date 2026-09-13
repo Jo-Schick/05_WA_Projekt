@@ -4,9 +4,9 @@ export interface Profile {
     firstName: string | null;
     lastName: string | null;
     phoneNumber: string | null;
-    dateOfBirth: string | null; // ISO date string (yyyy-MM-dd), aus Postgres `date`
+    dateOfBirth: string | null;
     avatarExtension: string | null;
-    avatarUpdatedAt: string | null; // ISO timestamp, nur für Cache-Busting der Avatar-URL
+    avatarUpdatedAt: string | null;
     createdAt: string;
     email: string | null;
 }

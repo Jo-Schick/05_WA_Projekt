@@ -1,5 +1,4 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { Router } from '@angular/router';
 import {
     IonButton,
     IonContent,
@@ -18,28 +17,8 @@ import { BooksService } from '../../core/services/supabase/books.service';
 import { CollectionsService } from '../../core/services/supabase/collections.service';
 import { HorizontalBookListComponent } from '../../shared/components/horizontal-book-list/horizontal-book-list.component';
 import { ListHeaderComponent } from '../../shared/components/list-header/list-header.component';
+import { colorForName } from '../../shared/constants/collection-colors';
 import { AddCollectionModalPage } from '../add-collection-modal/add-collection-modal.page';
-
-const COLLECTION_COLORS = [
-    '#C67139',
-    '#B2622D',
-    '#9E5424',
-    '#8C491A',
-    '#A8553F',
-    '#7A8A5E',
-    '#6B7B50',
-    '#5A6A43',
-    '#4E5C3A',
-    '#645C50',
-];
-
-function hashName(name: string): number {
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-        hash += name.charCodeAt(i);
-    }
-    return hash;
-}
 
 @Component({
     selector: 'app-library',
@@ -105,7 +84,7 @@ export class LibraryPage implements OnInit {
     }
 
     protected collectionColor(name: string): string {
-        return COLLECTION_COLORS[hashName(name) % COLLECTION_COLORS.length];
+        return colorForName(name);
     }
 
     private async load() {

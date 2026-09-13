@@ -7,7 +7,6 @@ import { SupabaseClientService } from './supabase-client.service';
 
 const TABLE_PUBLIC_BOOKS = 'public_books';
 
-/** Manages public.public_books - the shared catalog of book titles/editions, deduplicated across users. */
 @Injectable({ providedIn: 'root' })
 export class PublicBooksService {
     private readonly supabase = inject(SupabaseClientService);
@@ -17,7 +16,6 @@ export class PublicBooksService {
         return this.supabase.client;
     }
 
-    /** Returns the id of a matching public book (by ISBN, or title+authors), creating it first if none exists. */
     async getOrCreatePublicBook(draft: PublicBookDraft): Promise<string> {
         const existing = await this.findMatchingPublicBook(draft);
         if (existing) return existing.id;
@@ -37,9 +35,6 @@ export class PublicBooksService {
         return data.id;
     }
 
-    /** Buchcover ist Eigenschaft des public_books-Eintrags (geteilt zwischen
-     *  allen Usern, die dasselbe Buch haben) - wird nur gesetzt, falls noch
-     *  keins existiert. */
     async attachCoverIfMissing(publicBookId: string, sourceImageUrl: string): Promise<void> {
         const { data: existing, error: fetchError } = await this.client
             .from(TABLE_PUBLIC_BOOKS)
@@ -64,7 +59,6 @@ export class PublicBooksService {
     }
 
     private async findMatchingPublicBook(draft: PublicBookDraft): Promise<{ id: string } | null> {
-        // ISBN ist der zuverlässigste Schlüssel, wenn vorhanden.
         if (draft.isbn) {
             const { data } = await this.client
                 .from(TABLE_PUBLIC_BOOKS)
@@ -75,9 +69,6 @@ export class PublicBooksService {
             if (data) return data;
         }
 
-        // Fallback: Titel + exakt gleiches Autoren-Array (Reihenfolge muss
-        // übereinstimmen, da Postgres-Array-Vergleich ordnungsabhängig ist -
-        // in der Praxis meist ok, da beide Seiten von derselben Google-Books-API kommen).
         const { data } = await this.client
             .from(TABLE_PUBLIC_BOOKS)
             .select('id')

@@ -1,8 +1,5 @@
 <div class="book-grid">
-  @for (entry of entries(); track entry.id) {
-    <app-book-card
-      [entry]="entry"
-      (cardClick)="bookClick.emit($event)"
-    />
-  }
+    @for (entry of entries(); track entry.id) {
+        <app-book-card [entry]="entry" (cardClick)="bookClick.emit($event)" />
+    }
 </div>

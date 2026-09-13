@@ -1,6 +1,5 @@
 import { Profile, ProfileUpdate } from '../profile.model';
 
-/** Rohzeile aus public.profiles, wie sie von Supabase zurückkommt. */
 interface ProfileRow {
     id: string;
     username: string;
@@ -28,7 +27,6 @@ export function toProfile(row: ProfileRow, email: string | null): Profile {
     };
 }
 
-/** Nur die Felder mappen, die im Patch tatsächlich gesetzt wurden - kein Feld ungewollt auf null/undefined zurücksetzen. */
 export function toProfileUpdateRow(patch: ProfileUpdate): Record<string, unknown> {
     const row: Record<string, unknown> = {};
 

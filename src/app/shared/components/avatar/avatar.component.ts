@@ -12,6 +12,7 @@ import { addIcons } from 'ionicons';
 import { personCircle, alertCircle } from 'ionicons/icons';
 
 import { AvatarService } from '../../../core/services/supabase/avatar.service';
+import { ObjectUrlCache } from '../../../core/utils/object-url-cache.util';
 
 @Component({
     selector: 'app-avatar',
@@ -33,17 +34,15 @@ export class AvatarComponent {
     protected readonly isLoading = signal(false);
     protected readonly hasError = signal(false);
 
-    private currentObjectUrl?: string;
+    private readonly objectUrlCache = new ObjectUrlCache();
     private loadedKey: string | null = null;
 
     constructor() {
         addIcons({ 'person-circle': personCircle, 'alert-circle': alertCircle });
 
-        // Ersetzt ngOnChanges: läuft immer, wenn userId/avatarExtension/avatarUpdatedAt sich ändern,
-        // da effect() automatisch auf jedes im Body gelesene Signal reagiert (inkl. input()-Signale).
         effect(() => this.load(this.userId(), this.avatarExtension(), this.avatarUpdatedAt()));
 
-        this.destroyRef.onDestroy(() => this.releaseObjectUrl());
+        this.destroyRef.onDestroy(() => this.objectUrlCache.clear());
     }
 
     refresh() {
@@ -73,17 +72,12 @@ export class AvatarComponent {
             const data = await this.avatarService.downloadAvatar(path);
 
             if (!data) {
-                console.error(
-                    `Avatar-Download fehlgeschlagen für Pfad "${path}". ` +
-                        'Prüfe: Bucket-Name korrekt? SELECT-Policy auf storage.objects vorhanden?',
-                );
+                console.error(`Avatar-Download fehlgeschlagen für Pfad "${path}".`);
                 this.hasError.set(true);
                 return;
             }
 
-            this.releaseObjectUrl();
-            this.currentObjectUrl = URL.createObjectURL(data);
-            this.avatarUrl.set(this.currentObjectUrl);
+            this.avatarUrl.set(this.objectUrlCache.set(data));
             this.loadedKey = key;
         } catch (err) {
             console.error(`Avatar-Download für Pfad "${path}" hat eine Exception geworfen:`, err);
@@ -94,17 +88,10 @@ export class AvatarComponent {
     }
 
     private reset() {
-        this.releaseObjectUrl();
+        this.objectUrlCache.clear();
         this.avatarUrl.set(undefined);
         this.loadedKey = null;
         this.hasError.set(false);
         this.isLoading.set(false);
-    }
-
-    private releaseObjectUrl() {
-        if (this.currentObjectUrl) {
-            URL.revokeObjectURL(this.currentObjectUrl);
-            this.currentObjectUrl = undefined;
-        }
     }
 }

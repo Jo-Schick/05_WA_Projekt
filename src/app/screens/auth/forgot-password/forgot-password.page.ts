@@ -12,10 +12,10 @@ import {
     IonToolbar,
     LoadingController,
     NavController,
-    ToastController,
 } from '@ionic/angular';
 
 import { AuthService } from '../../../core/services/supabase/auth.service';
+import { ToastService } from '../../../core/services/ui/toast.service';
 
 @Component({
     selector: 'app-forgot-password',
@@ -40,7 +40,7 @@ export class ForgotPasswordPage implements OnInit {
     readonly email = signal('');
     private readonly authService = inject(AuthService);
     private readonly loadingCtrl = inject(LoadingController);
-    private readonly toastCtrl = inject(ToastController);
+    private readonly toastService = inject(ToastService);
     private readonly navCtrl = inject(NavController);
 
     async ngOnInit() {
@@ -57,21 +57,15 @@ export class ForgotPasswordPage implements OnInit {
             const { error } = await this.authService.resetPasswordForEmail(this.email());
             if (error) throw error;
 
-            const toast = await this.toastCtrl.create({
-                message: 'Falls ein Konto existiert, wurde eine E-Mail versendet.',
-                duration: 3000,
-                color: 'danger',
-            });
-            await toast.present();
+            await this.toastService.show(
+                'Falls ein Konto existiert, wurde eine E-Mail versendet.',
+                'danger',
+            );
 
             await this.navCtrl.navigateRoot(['/login']);
-        } catch (err: any) {
-            const toast = await this.toastCtrl.create({
-                message: err?.message ?? 'Fehler beim Senden der E-Mail',
-                duration: 3000,
-                color: 'danger',
-            });
-            await toast.present();
+        } catch (err) {
+            const message = err instanceof Error ? err.message : 'Fehler beim Senden der E-Mail';
+            await this.toastService.show(message, 'danger');
         } finally {
             await loader.dismiss();
         }

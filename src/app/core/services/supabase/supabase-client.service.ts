@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { Database } from '../../models/database.types';
 
 import { environment } from '../../../../environments/environment';
+import { Database } from '../../models/database.types';
 
 @Injectable({ providedIn: 'root' })
 export class SupabaseClientService {

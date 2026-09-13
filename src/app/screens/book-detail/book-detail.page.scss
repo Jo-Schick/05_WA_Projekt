@@ -1,69 +1,69 @@
 .book-header {
-  display: flex;
-  gap: 16px;
-  align-items: start;
-  margin-bottom: 24px;
+    display: flex;
+    gap: 16px;
+    align-items: start;
+    margin-bottom: 24px;
 }
 
 .book-info {
-  flex: 1;
-  min-width: 0;
+    flex: 1;
+    min-width: 0;
 }
 
 .book-title {
-  margin: 0 0 4px;
+    margin: 0 0 4px;
 }
 
 .book-authors {
-  margin: 0;
-  color: var(--ion-color-medium);
+    margin: 0;
+    color: var(--ion-color-medium);
 }
 
 .cover-column {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
 }
 
 .change-cover-button {
-  margin: 6px 0 0;
+    margin: 6px 0 0;
 }
 
 .section-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  margin: 24px 0 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin: 24px 0 8px;
 }
 
 .status-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
 }
 
 .chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .stars {
-  display: flex;
-  gap: 4px;
+    display: flex;
+    gap: 4px;
 }
 
 .star-icon {
-  font-size: 28px;
-  color: var(--ion-color-medium);
-  cursor: pointer;
+    font-size: 28px;
+    color: var(--ion-color-medium);
+    cursor: pointer;
 
-  &[name='star'] {
-    color: var(--ion-color-warning);
-  }
+    &[name='star'] {
+        color: var(--ion-color-warning);
+    }
 }
 
 .delete-button {
-  margin-top: 32px;
+    margin-top: 32px;
 }

@@ -13,8 +13,6 @@ const IMAGE_FETCH_TIMEOUT_MS = 20_000;
 const COVERS_BUCKET = 'public-covers';
 const VALID_PUBLIC_BOOK_ID_PATTERN = /^[\w-]+$/;
 
-// Content-Type -> Dateiendung, für den Fall dass die Quell-URL selbst
-// keine eindeutige Endung im Pfad trägt (bei Google-Books-Cover-URLs üblich).
 const CONTENT_TYPE_TO_EXTENSION: Record<string, string> = {
     'image/jpeg': 'jpg',
     'image/jpg': 'jpg',
@@ -72,7 +70,7 @@ async function downloadImage(imageUrl: string): Promise<DownloadedImage | null> 
         }
 
         const contentType = response.headers.get('content-type')?.split(';')[0].trim() ?? '';
-        const extension = CONTENT_TYPE_TO_EXTENSION[contentType] ?? 'jpg'; // Fallback auf jpg, falls unbekannt
+        const extension = CONTENT_TYPE_TO_EXTENSION[contentType] ?? 'jpg';
 
         return {
             bytes: new Uint8Array(await response.arrayBuffer()),
@@ -98,7 +96,6 @@ function createSupabaseAdminClient() {
     return createClient(supabaseUrl, serviceRoleKey);
 }
 
-// Exakt das vorgegebene Schema: {book.uuid}.{extension}, flach im Bucket.
 function buildCoverPath(publicBookId: string, extension: string): string {
     return `${publicBookId}.${extension}`;
 }

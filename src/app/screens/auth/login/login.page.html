@@ -1,37 +1,48 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>Login | BookTrace</ion-title>
-  </ion-toolbar>
+    <ion-toolbar>
+        <ion-title>Login | BookTrace</ion-title>
+    </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">Login</ion-title>
-    </ion-toolbar>
-  </ion-header>
+    <ion-header collapse="condense">
+        <ion-toolbar>
+            <ion-title size="large">Login</ion-title>
+        </ion-toolbar>
+    </ion-header>
 
-  <ion-list [inset]="true">
-    <ion-item>
-      <ion-label position="stacked">E-Mail</ion-label>
-      <ion-input type="email" [ngModel]="email()" (ngModelChange)="email.set($event)"> </ion-input>
-    </ion-item>
+    <ion-list [inset]="true">
+        <ion-item>
+            <ion-label position="stacked">E-Mail</ion-label>
+            <ion-input type="email" [ngModel]="email()" (ngModelChange)="email.set($event)">
+            </ion-input>
+        </ion-item>
 
-    <ion-item>
-      <ion-label position="stacked">Passwort</ion-label>
-      <ion-input type="password" [ngModel]="password()" (ngModelChange)="password.set($event)"> </ion-input>
-    </ion-item>
+        <ion-item>
+            <ion-label position="stacked">Passwort</ion-label>
+            <ion-input
+                type="password"
+                [ngModel]="password()"
+                (ngModelChange)="password.set($event)"
+            >
+            </ion-input>
+        </ion-item>
 
-    <ion-button fill="clear" size="small" class="ion-margin-start" (click)="goToForgotPassword()">
-      Passwort vergessen?
+        <ion-button
+            fill="clear"
+            size="small"
+            class="ion-margin-start"
+            (click)="goToForgotPassword()"
+        >
+            Passwort vergessen?
+        </ion-button>
+    </ion-list>
+
+    <ion-button expand="block" class="ion-margin" [disabled]="!formValid()" (click)="submit()">
+        Einloggen
     </ion-button>
-  </ion-list>
 
-  <ion-button expand="block" class="ion-margin" [disabled]="!formValid()" (click)="submit()">
-    Einloggen
-  </ion-button>
-
-  <ion-button fill="clear" expand="block" (click)="goToRegister()">
-    Noch kein Account? Jetzt registrieren
-  </ion-button>
+    <ion-button fill="clear" expand="block" (click)="goToRegister()">
+        Noch kein Account? Jetzt registrieren
+    </ion-button>
 </ion-content>

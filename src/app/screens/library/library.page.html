@@ -1,74 +1,84 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title><ion-text color="dark"><h2>Bibliothek</h2></ion-text></ion-title>
-  </ion-toolbar>
+    <ion-toolbar>
+        <ion-title
+            ><ion-text color="dark"><h2>Bibliothek</h2></ion-text></ion-title
+        >
+    </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-text color="dark"><h1 class="title">Bibliothek</h1></ion-text>
-      @if (!isLoading()) {
-        <ion-text color="medium">
-          <p class="library-summary">{{ totalBookCount() }} Bücher in {{ listCount() }} Listen</p>
-        </ion-text>
-      }
-    </ion-toolbar>
-  </ion-header>
+    <ion-header collapse="condense">
+        <ion-toolbar>
+            <ion-text color="dark"><h1 class="title">Bibliothek</h1></ion-text>
+            @if (!isLoading()) {
+                <ion-text color="medium">
+                    <p class="library-summary">
+                        {{ totalBookCount() }} Bücher in {{ listCount() }} Listen
+                    </p>
+                </ion-text>
+            }
+        </ion-toolbar>
+    </ion-header>
 
-  @if (isLoading()) {
-    <div style="text-align: center; margin-top: 40px">
-      <ion-spinner></ion-spinner>
-    </div>
-  } @else {
-    @for (status of STATUS_ORDER; track status) {
-      @if (groupedBooks()[status]; as books) {
-        <app-list-header
-          [title]="statusLabels[status]"
-          [count]="books.length"
-          [dotColor]="statusColors[status]"
-          (viewAllClick)="goToStatusList(status)"
-        />
+    @if (isLoading()) {
+        <div style="text-align: center; margin-top: 40px">
+            <ion-spinner></ion-spinner>
+        </div>
+    } @else {
+        @for (status of STATUS_ORDER; track status) {
+            @if (groupedBooks()[status]; as books) {
+                <app-list-header
+                    [title]="statusLabels[status]"
+                    [count]="books.length"
+                    [dotColor]="statusColors[status]"
+                    (viewAllClick)="goToStatusList(status)"
+                />
 
-        @if (books.length) {
-          <app-horizontal-book-list
-            [entries]="books"
-            (bookClick)="goToDetail($event.id)"
-          />
-        } @else {
-          <ion-text color="medium"><p class="empty-list-hint">Diese Liste ist leer</p></ion-text>
+                @if (books.length) {
+                    <app-horizontal-book-list
+                        [entries]="books"
+                        (bookClick)="goToDetail($event.id)"
+                    />
+                } @else {
+                    <ion-text color="medium"
+                        ><p class="empty-list-hint">Diese Liste ist leer</p></ion-text
+                    >
+                }
+            } @else {
+                <app-list-header
+                    [title]="statusLabels[status]"
+                    [count]="0"
+                    [dotColor]="statusColors[status]"
+                    (viewAllClick)="goToStatusList(status)"
+                />
+                <ion-text color="medium"
+                    ><p class="empty-list-hint">Diese Liste ist leer</p></ion-text
+                >
+            }
         }
-      } @else {
-        <app-list-header
-          [title]="statusLabels[status]"
-          [count]="0"
-          [dotColor]="statusColors[status]"
-          (viewAllClick)="goToStatusList(status)"
-        />
-        <ion-text color="medium"><p class="empty-list-hint">Diese Liste ist leer</p></ion-text>
-      }
+
+        @for (collection of collections(); track collection.id) {
+            <app-list-header
+                [title]="collection.name"
+                [count]="collection.books.length"
+                [dotColor]="collectionColor(collection.name)"
+                (viewAllClick)="goToCollection(collection.id)"
+            />
+
+            @if (collection.books.length) {
+                <app-horizontal-book-list
+                    [entries]="collection.books"
+                    (bookClick)="goToDetail($event.id)"
+                />
+            } @else {
+                <ion-text color="medium"
+                    ><p class="empty-list-hint">Diese Liste ist leer</p></ion-text
+                >
+            }
+        }
+
+        <ion-button expand="block" fill="outline" class="new-list-button" (click)="createNewList()">
+            + Neue Liste anlegen
+        </ion-button>
     }
-
-    @for (collection of collections(); track collection.id) {
-      <app-list-header
-        [title]="collection.name"
-        [count]="collection.books.length"
-        [dotColor]="collectionColor(collection.name)"
-        (viewAllClick)="goToCollection(collection.id)"
-      />
-
-      @if (collection.books.length) {
-        <app-horizontal-book-list
-          [entries]="collection.books"
-          (bookClick)="goToDetail($event.id)"
-        />
-      } @else {
-        <ion-text color="medium"><p class="empty-list-hint">Diese Liste ist leer</p></ion-text>
-      }
-    }
-
-    <ion-button expand="block" fill="outline" class="new-list-button" (click)="createNewList()">
-      + Neue Liste anlegen
-    </ion-button>
-  }
 </ion-content>

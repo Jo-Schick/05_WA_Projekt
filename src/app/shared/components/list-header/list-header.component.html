@@ -1,13 +1,13 @@
 <div class="section-header">
-  <div class="section-header-left">
-    <span class="dot" [style.background]="dotColor()"></span>
-    <h2>{{ title() }}</h2>
-    @if (count() !== null) {
-      <span class="count-badge">{{ count() }}</span>
-    }
-  </div>
+    <div class="section-header-left">
+        <span class="dot" [style.background]="dotColor()"></span>
+        <h2>{{ title() }}</h2>
+        @if (count() !== null) {
+            <span class="count-badge">{{ count() }}</span>
+        }
+    </div>
 
-  @if (showViewAll()) {
-    <button class="view-all" (click)="viewAllClick.emit()">Alle anzeigen ›</button>
-  }
+    @if (showViewAll()) {
+        <button class="view-all" (click)="viewAllClick.emit()">Alle anzeigen ›</button>
+    }
 </div>

@@ -31,25 +31,10 @@ import {
     ListSummaryCardComponent,
 } from '../../shared/components/list-summary-card/list-summary-card.component';
 
-const COLLECTION_COLORS = [
-    '#C67139',
-    '#B2622D',
-    '#9E5424',
-    '#8C491A',
-    '#A8553F',
-    '#7A8A5E',
-    '#6B7B50',
-    '#5A6A43',
-    '#4E5C3A',
-    '#645C50',
-];
-
-function hashName(name: string): number {
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-        hash += name.charCodeAt(i);
-    }
-    return hash;
+function greetingForHour(hour: number): string {
+    if (hour < 12) return 'Guten Morgen';
+    if (hour < 18) return 'Guten Tag';
+    return 'Guten Abend';
 }
 
 @Component({
@@ -74,6 +59,12 @@ function hashName(name: string): number {
 export class HomePage implements OnInit {
     readonly isLoading = signal(true);
     readonly isSubHintOpen = signal(false);
+    readonly todayLabel = new Intl.DateTimeFormat('de-DE', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+    }).format(new Date());
+    readonly greeting = greetingForHour(new Date().getHours());
     private readonly navCtrl = inject(NavController);
     private readonly booksService = inject(BooksService);
     readonly currentlyReading = computed(
@@ -137,12 +128,8 @@ export class HomePage implements OnInit {
         }
     }
 
-    openSubHint(event: Event) {
+    openSubHint() {
         this.isSubHintOpen.set(true);
-    }
-
-    protected collectionColor(name: string): string {
-        return COLLECTION_COLORS[hashName(name) % COLLECTION_COLORS.length];
     }
 
     private async load() {

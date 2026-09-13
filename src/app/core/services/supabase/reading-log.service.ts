@@ -14,7 +14,6 @@ interface ReadingLogRow {
     created_at: string;
 }
 
-/** Manages public.reading_logs - per-user page-progress snapshots for a user_book over time. */
 @Injectable({ providedIn: 'root' })
 export class ReadingLogService {
     private readonly supabase = inject(SupabaseClientService);
@@ -51,7 +50,6 @@ export class ReadingLogService {
         return (data ?? []).map((row) => this.toReadingLogEntry(row));
     }
 
-    /** Logs a new current-page snapshot, deriving pagesRead from the previous entry (or 0 if there is none). */
     async logReadingProgress(userBookId: string, newCurrentPage: number): Promise<void> {
         const user = await this.auth.getUser();
         if (!user) throw new Error('Not authenticated');
@@ -121,7 +119,6 @@ export class ReadingLogService {
         return `${target.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
     }
 
-    /** Alle Kalendertage (yyyy-MM-dd), an denen mindestens ein Leseeintrag existiert - Basis für die Serien-Berechnung. */
     async getDistinctReadingDays(): Promise<Set<string>> {
         const user = await this.auth.getUser();
         if (!user) throw new Error('Not authenticated');

@@ -11,25 +11,9 @@ import {
     IonTitle,
     IonToolbar,
     ModalController,
-    ToastController,
 } from '@ionic/angular';
 
-import { GoogleBook } from '../../core/models/google-book.model';
-import { GoogleBooksService } from '../../core/services/api/google-books.service';
-import { BooksService } from '../../core/services/supabase/books.service';
 import { CollectionsService } from '../../core/services/supabase/collections.service';
-
-type Step = 'entry' | 'search' | 'preview';
-type SearchMode = 'normal' | 'isbn';
-type PreviewSource = 'entry' | 'search';
-
-const LANGUAGE_OPTIONS: { code: string; label: string }[] = [
-    { code: 'de', label: 'Deutsch' },
-    { code: 'en', label: 'Englisch' },
-    { code: 'fr', label: 'Französisch' },
-    { code: 'es', label: 'Spanisch' },
-    { code: 'it', label: 'Italienisch' },
-];
 
 @Component({
     selector: 'app-add-collection-modal',
@@ -52,13 +36,10 @@ const LANGUAGE_OPTIONS: { code: string; label: string }[] = [
 })
 export class AddCollectionModalPage {
     readonly name = signal('');
-
-    /* ================= PREVIEW STATE ================= */
     readonly canSave = computed(() => this.name().trim().length > 0);
+
     private readonly collectionsService = inject(CollectionsService);
     private readonly modalCtrl = inject(ModalController);
-
-    /* ================= NAVIGATION ================= */
 
     async close() {
         await this.modalCtrl.dismiss();

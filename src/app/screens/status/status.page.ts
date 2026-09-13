@@ -11,10 +11,11 @@ import {
     IonToolbar,
     NavController,
 } from '@ionic/angular';
-import { BookGridComponent } from '../../shared/components/book-grid/book-grid.component';
-import { BooksService } from '../../core/services/supabase/books.service';
+
 import { ReadingStatus } from '../../core/models/enums';
 import { STATUS_LABELS } from '../../core/models/library-entry.model';
+import { BooksService } from '../../core/services/supabase/books.service';
+import { BookGridComponent } from '../../shared/components/book-grid/book-grid.component';
 
 @Component({
     selector: 'app-status',

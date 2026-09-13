@@ -1,37 +1,49 @@
 <div class="container" (click)="onClick()">
-  <div class="content">
-    <div class="reading-card-header">
-      <app-book-cover
-        [privateCoverPath]="entry().coverPath"
-        [coverPath]="entry().publicBook.coverPath"
-        [title]="entry().publicBook.title"
-        [scale]="1"
-      />
-      <div class="reading-card-info">
-        <h3 class="title">{{ truncatedTitle() }}</h3>
-        <p class="author">{{ joinAuthors(entry().publicBook.authors) }}</p>
+    <div class="content">
+        <div class="reading-card-header">
+            <app-book-cover
+                [privateCoverPath]="entry().coverPath"
+                [coverPath]="entry().publicBook.coverPath"
+                [title]="entry().publicBook.title"
+                [scale]="1"
+            />
+            <div class="reading-card-info">
+                <h3 class="title">{{ truncatedTitle() }}</h3>
+                <p class="author">{{ joinAuthors(entry().publicBook.authors) }}</p>
+                @if (pageCount()) {
+                    <p class="progress-text">
+                        Seite {{ currentPage() }} von {{ pageCount() }} &middot;
+                        {{ progressPercent() }}%
+                    </p>
+                }
+            </div>
+        </div>
+
         @if (pageCount()) {
-          <p class="progress-text">
-            Seite {{ currentPage() }} von {{ pageCount() }} &middot; {{ progressPercent() }}%
-          </p>
+            <div class="progress-bar-track">
+                <div class="progress-bar-fill" [style.width.%]="progressPercent()"></div>
+            </div>
+
+            <div class="reading-card-actions">
+                <ion-button
+                    fill="outline"
+                    size="default"
+                    shape="round"
+                    [disabled]="isUpdating()"
+                    (click)="addPages($event, 10)"
+                >
+                    +10 Seiten
+                </ion-button>
+                <ion-button
+                    fill="solid"
+                    size="default"
+                    shape="round"
+                    [disabled]="isUpdating()"
+                    (click)="openPageEntry($event)"
+                >
+                    Seite eintragen
+                </ion-button>
+            </div>
         }
-      </div>
     </div>
-
-    @if (pageCount()) {
-      <div class="progress-bar-track">
-        <div class="progress-bar-fill" [style.width.%]="progressPercent()"></div>
-      </div>
-
-      <div class="reading-card-actions">
-        <ion-button fill="outline" size="default" shape="round" [disabled]="isUpdating()"
-                    (click)="addPages($event, 10)">
-          +10 Seiten
-        </ion-button>
-        <ion-button fill="solid" size="default" shape="round" [disabled]="isUpdating()" (click)="openPageEntry($event)">
-          Seite eintragen
-        </ion-button>
-      </div>
-    }
-  </div>
 </div>

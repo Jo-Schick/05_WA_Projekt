@@ -11,6 +11,7 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { statsChart, home, library, personCircle } from 'ionicons/icons';
+
 import { AddBookModalPage } from '../add-book-modal/add-book-modal.page';
 
 @Component({

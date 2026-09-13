@@ -13,14 +13,8 @@ export class ProfileService {
 
     private readonly _profile = signal<Profile | null>(null);
 
-    /** The current user's profile (DB row merged with their auth email). */
     readonly profile = this._profile.asReadonly();
 
-    /**
-     * Loads the current user's profile row and stores it in the
-     * `profile` signal. Call this once after login / on app init;
-     * components read `profile()` reactively from then on.
-     */
     async loadCurrentProfile(): Promise<void> {
         const user = await this.authService.getUser();
         if (!user) {
@@ -37,15 +31,6 @@ export class ProfileService {
         this._profile.set(error || !data ? null : toProfile(data, user.email ?? null));
     }
 
-    /**
-     * Updates the current user's profile row with the given fields and
-     * refreshes the `profile` signal from the actual saved result.
-     *
-     * Assumes a profiles row already exists for this user (created at
-     * signup) — this uses `update`, not `upsert`. If your signup flow
-     * doesn't create the row yet, tell me and I'll adjust this to
-     * create-or-update instead.
-     */
     async updateProfile(patch: ProfileUpdate): Promise<void> {
         const user = await this.authService.getUser();
         if (!user) throw new Error('No authenticated user');

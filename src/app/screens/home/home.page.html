@@ -1,68 +1,74 @@
 <ion-content [fullscreen]="true" class="ion-padding">
+    <ion-header>
+        <ion-toolbar>
+            <ion-text color="medium"
+                ><p class="title-date">{{ todayLabel }}</p></ion-text
+            >
+            <ion-text color="dark"
+                ><h1 class="title">{{ greeting }},<br />{{ profileName() }}</h1></ion-text
+            >
+        </ion-toolbar>
+    </ion-header>
 
-  <ion-header>
-    <ion-toolbar>
-      <ion-text color="medium"><p class="title-date">Dienstag, 17. August</p></ion-text>
-      <ion-text color="dark"><h1 class="title">Guten Abend,<br />{{ profileName() }}</h1></ion-text>
-    </ion-toolbar>
-  </ion-header>
+    @if (isLoading()) {
+        <div style="text-align: center; margin-top: 40px">
+            <ion-spinner></ion-spinner>
+        </div>
+    } @else {
+        <div class="section-header">
+            <ion-text color="dark"><h2>Lese ich gerade</h2></ion-text>
+            <ion-text color="medium"
+                ><p>{{ currentlyReading().length }} Bücher</p></ion-text
+            >
+        </div>
 
-  @if (isLoading()) {
-    <div style="text-align: center; margin-top: 40px">
-      <ion-spinner></ion-spinner>
-    </div>
-  } @else {
-    <div class="section-header">
-      <ion-text color="dark"><h2>Lese ich gerade</h2></ion-text>
-      <ion-text color="medium"><p>{{ currentlyReading().length }} Bücher</p></ion-text>
-    </div>
+        <div class="reading-list">
+            @for (entry of currentlyReading(); track entry.id) {
+                <app-currently-reading-card [entry]="entry" (cardClick)="goToDetail($event)" />
+            }
+        </div>
 
-    <div class="reading-list">
-      @for (entry of currentlyReading(); track entry.id) {
-        <app-currently-reading-card
-          [entry]="entry"
-          (cardClick)="goToDetail($event)"
-        />
-      }
-    </div>
+        <div class="section-header">
+            <ion-text color="dark">
+                <h2>
+                    Als nächstes vom SUB
+                    <ion-icon
+                        name="information-circle-outline"
+                        class="inline-info-icon"
+                        (click)="openSubHint()"
+                    >
+                    </ion-icon>
+                </h2>
+            </ion-text>
+        </div>
 
-    <div class="section-header">
-      <ion-text color="dark">
-        <h2>
-          Als nächstes vom SUB
-          <ion-icon
-            name="information-circle-outline"
-            class="inline-info-icon"
-            (click)="openSubHint($event)">
-          </ion-icon>
-        </h2>
-      </ion-text>
-    </div>
+        <app-horizontal-book-list [entries]="sub()" (bookClick)="goToDetail($event)" />
 
-    <app-horizontal-book-list
-      [entries]="sub()"
-      (bookClick)="goToDetail($event)"
-    />
+        <ion-popover
+            #subHintPopover
+            [isOpen]="isSubHintOpen()"
+            (didDismiss)="isSubHintOpen.set(false)"
+        >
+            <ng-template>
+                <ion-content class="ion-padding">
+                    <p>
+                        SUB = Stapel ungelesener Bücher. Das sind alle Bücher, die du bereits
+                        besitzt, aber noch nicht gelesen hast.
+                    </p>
+                </ion-content>
+            </ng-template>
+        </ion-popover>
 
-    <ion-popover #subHintPopover [isOpen]="isSubHintOpen()" (didDismiss)="isSubHintOpen.set(false)">
-      <ng-template>
-        <ion-content class="ion-padding">
-          <p>
-            SUB = Stapel ungelesener Bücher. Das sind alle Bücher, die du bereits
-            besitzt, aber noch nicht gelesen hast.
-          </p>
-        </ion-content>
-      </ng-template>
-    </ion-popover>
-
-    <div class="section-header">
-      <ion-text color="dark"><h2>Meine Listen</h2></ion-text>
-      <ion-text color="medium"><p>{{ myLists().length }} Listen</p></ion-text>
-    </div>
-    <div class="lists-grid">
-      @for (list of myLists(); track list.name) {
-        <app-list-summary-card [list]="list" (cardClick)="openList($event)" />
-      }
-    </div>
-  }
+        <div class="section-header">
+            <ion-text color="dark"><h2>Meine Listen</h2></ion-text>
+            <ion-text color="medium"
+                ><p>{{ myLists().length }} Listen</p></ion-text
+            >
+        </div>
+        <div class="lists-grid">
+            @for (list of myLists(); track list.name) {
+                <app-list-summary-card [list]="list" (cardClick)="openList($event)" />
+            }
+        </div>
+    }
 </ion-content>

@@ -20,10 +20,10 @@ import {
     IonToolbar,
     LoadingController,
     NavController,
-    ToastController,
 } from '@ionic/angular';
 
 import { AuthService } from '../../../core/services/supabase/auth.service';
+import { ToastService } from '../../../core/services/ui/toast.service';
 
 type PasswordStrength = 'zu schwach' | 'mittel' | 'stark';
 
@@ -58,7 +58,7 @@ export class ResetPasswordPage implements OnInit {
     private readonly authService = inject(AuthService);
     private readonly navCtrl = inject(NavController);
     private readonly loadingCtrl = inject(LoadingController);
-    private readonly toastCtrl = inject(ToastController);
+    private readonly toastService = inject(ToastService);
 
     async ngOnInit() {
         if (await this.authService.isAuthenticated()) {
@@ -88,21 +88,12 @@ export class ResetPasswordPage implements OnInit {
             const { error } = await this.authService.updatePassword(this.password());
             if (error) throw error;
 
-            const toast = await this.toastCtrl.create({
-                message: 'Passwort erfolgreich geändert',
-                duration: 3000,
-                color: 'danger',
-            });
-            await toast.present();
+            await this.toastService.show('Passwort erfolgreich geändert', 'danger');
 
             await this.navCtrl.navigateRoot(['/login'], { replaceUrl: true });
-        } catch (err: any) {
-            const toast = await this.toastCtrl.create({
-                message: err?.message ?? 'Fehler beim Aktualisieren',
-                duration: 3000,
-                color: 'danger',
-            });
-            await toast.present();
+        } catch (err) {
+            const message = err instanceof Error ? err.message : 'Fehler beim Aktualisieren';
+            await this.toastService.show(message, 'danger');
         } finally {
             await loader.dismiss();
         }

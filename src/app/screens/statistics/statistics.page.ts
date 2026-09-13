@@ -16,27 +16,7 @@ import {
 } from '../../core/models/library-entry.model';
 import { BooksService } from '../../core/services/supabase/books.service';
 import { ReadingLogService } from '../../core/services/supabase/reading-log.service';
-
-const COLLECTION_COLORS = [
-    '#C67139',
-    '#B2622D',
-    '#9E5424',
-    '#8C491A',
-    '#A8553F',
-    '#7A8A5E',
-    '#6B7B50',
-    '#5A6A43',
-    '#4E5C3A',
-    '#645C50',
-];
-
-function hashName(name: string): number {
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-        hash += name.charCodeAt(i);
-    }
-    return hash;
-}
+import { colorForName } from '../../shared/constants/collection-colors';
 
 @Component({
     selector: 'app-statistics',
@@ -95,8 +75,7 @@ export class StatisticsPage implements OnInit {
     readonly statusBarColors = computed<Record<ReadingStatus, string>>(() => {
         const colors = {} as Record<ReadingStatus, string>;
         for (const status of STATUS_ORDER) {
-            colors[status] =
-                COLLECTION_COLORS[hashName(STATUS_LABELS[status]) % COLLECTION_COLORS.length];
+            colors[status] = colorForName(STATUS_LABELS[status]);
         }
         return colors;
     });

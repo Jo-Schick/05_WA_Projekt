@@ -36,8 +36,6 @@ export class GoogleBooksService {
         return this.search(`isbn:${isbn}`);
     }
 
-    /* ================= COVER ================= */
-
     async findCoverByTitleAndAuthor(title: string, authors?: string[]): Promise<string | null> {
         if (!title) return null;
 

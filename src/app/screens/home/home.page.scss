@@ -1,72 +1,72 @@
 .title-date {
-  margin-bottom: 0;
+    margin-bottom: 0;
 }
 
 .title {
-  margin-top: 4px;
-  font-size: 2.1rem;
+    margin-top: 4px;
+    font-size: 2.1rem;
 }
 
 .section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 10px;
 }
 
 .reading-list {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
 }
 
 .lists-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
 }
 
 ion-button {
-  font-family: var(--font-display);
+    font-family: var(--font-display);
 }
 
 ion-card {
-  border-radius: 16px;
-  margin: 0 0 5px;
+    border-radius: 16px;
+    margin: 0 0 5px;
 }
 
 .inline-info-icon {
-  font-size: 0.6em;
-  vertical-align: middle;
-  color: var(--ion-color-medium);
-  margin-left: 4px;
-  cursor: pointer;
+    font-size: 0.6em;
+    vertical-align: middle;
+    color: var(--ion-color-medium);
+    margin-left: 4px;
+    cursor: pointer;
 }
 
 .horizontal-book-list {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding-bottom: 12px;
-  scroll-snap-type: x proximity;
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 12px;
+    scroll-snap-type: x proximity;
 
-  margin-left: -16px;
-  margin-right: -16px;
+    margin-left: -16px;
+    margin-right: -16px;
 
-  &::before {
-    content: '';
-    flex: 0 0 10px; // stellt den linken Innenabstand wieder her (Startpunkt der Liste)
-  }
+    &::before {
+        content: '';
+        flex: 0 0 10px; // stellt den linken Innenabstand wieder her (Startpunkt der Liste)
+    }
 
-  &::after {
-    content: '';
-    flex: 0 0 10px; // gleicher Effekt am Ende, damit auch rechts nicht direkt an der Kante geklebt wird
-  }
+    &::after {
+        content: '';
+        flex: 0 0 10px; // gleicher Effekt am Ende, damit auch rechts nicht direkt an der Kante geklebt wird
+    }
 
-  &::-webkit-scrollbar {
-    display: none;
-  }
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+    &::-webkit-scrollbar {
+        display: none;
+    }
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }

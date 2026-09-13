@@ -1,11 +1,15 @@
 <div class="avatar_wrapper">
-  @if (isLoading()) {
-    <ion-spinner></ion-spinner>
-  } @else if (avatarUrl()) {
-    <img [src]="avatarUrl()" class="avatar-img" alt="Profilbild" />
-  } @else if (hasError()) {
-    <ion-icon name="alert-circle" class="no-avatar avatar-error" title="Profilbild konnte nicht geladen werden"></ion-icon>
-  } @else {
-    <ion-icon name="person-circle" class="no-avatar"></ion-icon>
-  }
+    @if (isLoading()) {
+        <ion-spinner></ion-spinner>
+    } @else if (avatarUrl()) {
+        <img [src]="avatarUrl()" class="avatar-img" alt="Profilbild" />
+    } @else if (hasError()) {
+        <ion-icon
+            name="alert-circle"
+            class="no-avatar avatar-error"
+            title="Profilbild konnte nicht geladen werden"
+        ></ion-icon>
+    } @else {
+        <ion-icon name="person-circle" class="no-avatar"></ion-icon>
+    }
 </div>

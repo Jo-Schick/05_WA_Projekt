@@ -4,13 +4,11 @@ import { LibraryEntry, LibraryEntryDetail } from '../library-entry.model';
 
 type PublicBookJoinRow = Pick<Tables<'public_books'>, 'id' | 'title' | 'authors' | 'cover_path'>;
 
-/** Row shape for the reduced library-list selects (getUserLibraryGroupedByStatus). */
 export type LibraryRow = Pick<
     Tables<'user_books'>,
     'id' | 'reading_status' | 'rating' | 'page_count' | 'cover_path' | 'updated_at'
 > & { public_books: PublicBookJoinRow };
 
-/** Row shape for the full user_books select (getUserLibrary, getUserBookById). */
 export type LibraryDetailRow = Tables<'user_books'> & { public_books: PublicBookJoinRow };
 
 export function toLibraryEntry(row: LibraryRow): LibraryEntry {

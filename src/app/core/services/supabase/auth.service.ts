@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 
-import { SupabaseClientService } from './supabase-client.service';
 import { BooksService } from './books.service';
+import { SupabaseClientService } from './supabase-client.service';
 
 export interface SignUpProfileData {
     username: string;

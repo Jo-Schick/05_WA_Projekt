@@ -74,7 +74,7 @@ export class CollectionsService {
         );
     }
 
-    async createCollection(name: string, isPublic = false): Promise<void> {
+    async createCollection(name: string): Promise<void> {
         const {
             data: { user },
         } = await this.client.auth.getUser();

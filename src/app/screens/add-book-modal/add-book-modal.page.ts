@@ -7,11 +7,11 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import {
     CapacitorBarcodeScanner,
     CapacitorBarcodeScannerTypeHint,
 } from '@capacitor/barcode-scanner';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import {
     IonBackButton,
     IonButton,
@@ -34,14 +34,16 @@ import {
     IonTitle,
     IonToolbar,
     ModalController,
-    ToastController,
 } from '@ionic/angular';
+import { InfiniteScrollCustomEvent } from '@ionic/angular/lazy';
 import { addIcons } from 'ionicons';
 import { cameraOutline } from 'ionicons/icons';
 
 import { GoogleBook } from '../../core/models/google-book.model';
 import { GoogleBooksService } from '../../core/services/api/google-books.service';
 import { BooksService } from '../../core/services/supabase/books.service';
+import { ToastService } from '../../core/services/ui/toast.service';
+import { webPathToFile } from '../../core/utils/web-path-to-file.util';
 import { BookCoverComponent } from '../../shared/components/book-cover/book-cover.component';
 
 type Step = 'entry' | 'search' | 'preview';
@@ -91,13 +93,11 @@ export class AddBookModalPage {
     private readonly google = inject(GoogleBooksService);
     private readonly booksService = inject(BooksService);
     private readonly modalCtrl = inject(ModalController);
-    private readonly toastCtrl = inject(ToastController);
+    private readonly toastService = inject(ToastService);
     private readonly destroyRef = inject(DestroyRef);
 
     readonly step = signal<Step>('entry');
     private readonly previewSource = signal<PreviewSource>('entry');
-
-    /* ================= SEARCH STATE ================= */
 
     readonly searchMode = signal<SearchMode>('normal');
     readonly searchTerm = signal('');
@@ -111,8 +111,6 @@ export class AddBookModalPage {
     private startIndex = 0;
     private readonly pageSize = 10;
 
-    /* ================= PREVIEW STATE ================= */
-
     private selectedGoogleBook?: GoogleBook;
 
     readonly title = signal('');
@@ -125,25 +123,17 @@ export class AddBookModalPage {
     readonly languageOptions = LANGUAGE_OPTIONS;
     readonly canSave = computed(() => this.title().trim().length > 0);
 
-    /** Wird automatisch gesetzt, wenn ein gefundenes/gescanntes Buch ein Google-Cover
-     *  hat - unabhängig davon, ob der User später ein eigenes Foto wählt. Geht beim
-     *  Speichern als public_books-Cover mit. Bleibt null bei "Manuell eingeben". */
     private googleCoverUrl: string | null = null;
 
-    /** Nur gesetzt, wenn der User ein eigenes Foto gewählt hat - wird nach dem
-     *  Speichern als privates Cover (analog zum public cover) hochgeladen. */
     readonly ownPhotoFile = signal<File | null>(null);
     readonly ownPhotoPreviewUrl = signal<string | undefined>(undefined);
 
-    /** Was gerade angezeigt wird: eigenes Foto falls gewählt, sonst das Google-Cover. */
     readonly previewUrl = computed(() => this.ownPhotoPreviewUrl() ?? this.googleCoverUrl);
 
     constructor() {
         addIcons({ cameraOutline });
         this.destroyRef.onDestroy(() => this.releaseOwnPhotoPreview());
     }
-
-    /* ================= NAVIGATION ================= */
 
     async close() {
         await this.modalCtrl.dismiss();
@@ -202,8 +192,6 @@ export class AddBookModalPage {
         this.step.set('preview');
     }
 
-    /* ================= SEARCH ================= */
-
     async searchBooks() {
         const query = this.searchTerm().trim();
 
@@ -255,7 +243,7 @@ export class AddBookModalPage {
         }
     }
 
-    async loadMore(event: any) {
+    async loadMore(event: InfiniteScrollCustomEvent) {
         if (!this.hasMore()) {
             event.target.disabled = true;
             event.target.complete();
@@ -304,8 +292,6 @@ export class AddBookModalPage {
         return this.google.getBestCover(book);
     }
 
-    /* ================= PREVIEW ================= */
-
     private resetPreviewFields() {
         this.title.set('');
         this.authors.set('');
@@ -335,7 +321,6 @@ export class AddBookModalPage {
         this.googleCoverUrl = this.google.getBestCover(book);
     }
 
-    /** Öffnet Kamera/Fotobibliothek (Systemauswahl via CameraSource.Prompt). */
     async pickOwnPhoto() {
         const photo = await Camera.getPhoto({
             resultType: CameraResultType.Uri,
@@ -348,12 +333,8 @@ export class AddBookModalPage {
 
         if (!photo.webPath) return;
 
-        const response = await fetch(photo.webPath);
-        const blob = await response.blob();
         const extension = photo.format ?? 'jpeg';
-        const file = new File([blob], `cover.${extension}`, {
-            type: blob.type || `image/${extension}`,
-        });
+        const file = await webPathToFile(photo.webPath, `cover.${extension}`, `image/${extension}`);
 
         this.releaseOwnPhotoPreview();
         this.ownPhotoFile.set(file);
@@ -409,12 +390,11 @@ export class AddBookModalPage {
             );
 
             if (result.status === 'already_exists') {
-                const toast = await this.toastCtrl.create({
-                    message: 'Dieses Buch ist bereits in deiner Bibliothek.',
-                    duration: 2500,
-                    color: 'warning',
-                });
-                await toast.present();
+                await this.toastService.show(
+                    'Dieses Buch ist bereits in deiner Bibliothek.',
+                    'warning',
+                    { duration: 2500 },
+                );
                 return;
             }
 
@@ -422,22 +402,13 @@ export class AddBookModalPage {
                 await this.booksService.uploadPrivateCover(result.userBookId, ownPhoto);
             }
 
-            const toast = await this.toastCtrl.create({
-                message: 'Buch erfolgreich hinzugefügt!',
+            await this.toastService.show('Buch erfolgreich hinzugefügt!', 'success', {
                 duration: 2000,
-                color: 'success',
             });
-            await toast.present();
 
             await this.modalCtrl.dismiss({ refresh: true });
         } catch (error) {
-            const toast = await this.toastCtrl.create({
-                message: 'Fehler beim Speichern.',
-                duration: 3000,
-                color: 'danger',
-            });
-            await toast.present();
-
+            await this.toastService.show('Fehler beim Speichern.', 'danger');
             console.error(error);
         }
     }

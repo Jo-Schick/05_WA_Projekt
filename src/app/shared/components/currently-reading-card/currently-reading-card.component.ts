@@ -5,7 +5,6 @@ import {
     effect,
     inject,
     input,
-    OnInit,
     output,
     signal,
 } from '@angular/core';
@@ -14,6 +13,7 @@ import { AlertController, IonButton } from '@ionic/angular';
 import { LibraryEntry } from '../../../core/models/library-entry.model';
 import { BooksService } from '../../../core/services/supabase/books.service';
 import { ReadingLogService } from '../../../core/services/supabase/reading-log.service';
+import { truncateText } from '../../../core/utils/truncate-text.util';
 import { BookCoverComponent } from '../book-cover/book-cover.component';
 
 const MAX_TITLE_LENGTH = 40;
@@ -48,7 +48,7 @@ export class CurrentlyReadingCardComponent {
 
     constructor() {
         effect(() => {
-            this.booksService.libraryByStatus(); // Signal lesen, damit effect() darauf reagiert
+            this.booksService.libraryByStatus();
             this.loadProgress();
         });
     }
@@ -66,9 +66,8 @@ export class CurrentlyReadingCardComponent {
         return authors.join(', ');
     }
 
-    /** +10 Seiten (oder weniger, falls das die Gesamtseitenzahl überschreiten würde). */
     async addPages(event: Event, pages: number) {
-        event.stopPropagation(); // Karten-Klick (goToDetail) nicht mitauslösen
+        event.stopPropagation();
 
         const total = this.pageCount();
         const next = total
@@ -78,7 +77,6 @@ export class CurrentlyReadingCardComponent {
         await this.updateProgress(next);
     }
 
-    /** Öffnet einen Dialog zur manuellen Eingabe der aktuellen Seite. */
     async openPageEntry(event: Event) {
         event.stopPropagation();
 
@@ -122,10 +120,7 @@ export class CurrentlyReadingCardComponent {
         }
     }
 
-    readonly truncatedTitle = computed(() => {
-        const title = this.entry().publicBook.title;
-        return title.length > MAX_TITLE_LENGTH
-            ? `${title.slice(0, MAX_TITLE_LENGTH).trimEnd()}…`
-            : title;
-    });
+    readonly truncatedTitle = computed(() =>
+        truncateText(this.entry().publicBook.title, MAX_TITLE_LENGTH),
+    );
 }

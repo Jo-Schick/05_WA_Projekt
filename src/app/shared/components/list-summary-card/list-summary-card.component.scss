@@ -1,32 +1,32 @@
 .container {
-  border-radius: 20px;
-  border: 1.5px solid var(--ion-color-light-shade);
-  background-color: var(--ion-color-light);
-  cursor: pointer;
+    border-radius: 20px;
+    border: 1.5px solid var(--ion-color-light-shade);
+    background-color: var(--ion-color-light);
+    cursor: pointer;
 }
 
 .content {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px;
 }
 
 .list-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
 }
 
 .list-name {
-  margin: 0;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--ion-color-dark);
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ion-color-dark);
 }
 
 .list-count {
-  margin: 0;
-  font-family: var(--font-display), serif;
-  font-size: 1.4rem;
+    margin: 0;
+    font-family: var(--font-display), serif;
+    font-size: 1.4rem;
 }

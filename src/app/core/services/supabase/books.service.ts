@@ -35,11 +35,6 @@ const LIBRARY_DETAIL_ROW_SELECT = `
     public_books ( id, title, authors, cover_path )
 `;
 
-/**
- * Owns public.user_books - the current user's library - and orchestrates it with the
- * public_books/cover concerns (PublicBooksService, CoverService) and the realtime sync
- * that keeps libraryByStatus() and CollectionsService in step with the database.
- */
 @Injectable({ providedIn: 'root' })
 export class BooksService {
     private readonly supabase = inject(SupabaseClientService);
@@ -57,10 +52,6 @@ export class BooksService {
     private get client() {
         return this.supabase.client;
     }
-
-    /* =========================================
-         PUBLIC API
-      ========================================== */
 
     async addFromGoogleBook(
         googleBook: GoogleBook,
@@ -160,7 +151,6 @@ export class BooksService {
         return toLibraryEntryDetail(data as unknown as LibraryDetailRow);
     }
 
-    /** Lädt ein neues privates Cover hoch (überschreibt ein vorhandenes). */
     async uploadPrivateCover(userBookId: string, file: File): Promise<void> {
         const userId = await this.getCurrentUserIdOrThrow();
         const coverPath = await this.coverService.uploadPrivateCover(userId, userBookId, file);
@@ -175,7 +165,6 @@ export class BooksService {
         await this.refreshLibrary();
     }
 
-    /** Entfernt das private Cover, sowohl aus Storage als auch aus der DB. */
     async removePrivateCover(userBookId: string): Promise<void> {
         const entry = await this.getUserBookById(userBookId);
         if (!entry.coverPath) return;
@@ -193,10 +182,6 @@ export class BooksService {
         await this.refreshLibrary();
     }
 
-    /* =========================================
-         SYNC LIFECYCLE
-      ========================================== */
-
     async initializeSync(): Promise<void> {
         await Promise.all([this.refreshLibrary(), this.collectionsService.refreshCollections()]);
         await this.subscribeToChanges();
@@ -205,34 +190,23 @@ export class BooksService {
             'appStateChange',
             async ({ isActive }) => {
                 if (isActive) {
-                    // App kommt aus dem Hintergrund zurück - Realtime könnte
-                    // während der Downtime Events verpasst haben, daher einmal
-                    // vollständig neu laden, statt uns nur auf verpasste Events
-                    // zu verlassen, und den Kanal frisch aufbauen.
                     await Promise.all([
                         this.refreshLibrary(),
                         this.collectionsService.refreshCollections(),
                     ]);
                     await this.subscribeToChanges();
                 } else {
-                    // App geht in den Hintergrund - Verbindung bewusst kappen,
-                    // statt sie dort unnötig offen zu halten (Akku/Netzwerk).
                     this.unsubscribeFromChanges();
                 }
             },
         );
     }
 
-    /** Beim Logout aufrufen, um Listener/Kanäle sauber freizugeben. */
     async teardownSync(): Promise<void> {
         this.unsubscribeFromChanges();
         await this.appStateListenerHandle?.remove();
         this.appStateListenerHandle = undefined;
     }
-
-    /* =========================================
-         PRIVATE LOGIC
-      ========================================== */
 
     private async getCurrentUserIdOrThrow(): Promise<string> {
         const {

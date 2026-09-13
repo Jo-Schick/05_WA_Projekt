@@ -23,10 +23,10 @@ import {
     IonToolbar,
     LoadingController,
     NavController,
-    ToastController,
 } from '@ionic/angular';
 
 import { AuthService, SignUpProfileData } from '../../../core/services/supabase/auth.service';
+import { ToastService } from '../../../core/services/ui/toast.service';
 
 @Component({
     selector: 'app-register',
@@ -52,16 +52,14 @@ import { AuthService, SignUpProfileData } from '../../../core/services/supabase/
     standalone: true,
 })
 export class RegisterPage implements OnInit {
-    // Account
-    readonly email = signal('jonas.schick72@icloud.com');
-    readonly password = signal('12345678');
-    readonly confirmPassword = signal('12345678');
-    // Profil (== spätere profiles-Zeile, ohne Avatar)
-    readonly username = signal('joschick');
-    readonly firstName = signal('Jonas');
-    readonly lastName = signal('Schick');
-    readonly phoneNumber = signal('01738926694');
-    readonly dateOfBirth = signal<string | null>('2001-02-07');
+    readonly email = signal('max.mustermann@example.com');
+    readonly password = signal('Test1234');
+    readonly confirmPassword = signal('Test1234');
+    readonly username = signal('maxmustermann');
+    readonly firstName = signal('Max');
+    readonly lastName = signal('Mustermann');
+    readonly phoneNumber = signal('01512345678');
+    readonly dateOfBirth = signal<string | null>('2000-01-01');
     readonly usernameError = signal<string | null>(null);
     readonly today = new Date().toISOString();
     readonly passwordMismatch = computed(() => this.password() !== this.confirmPassword());
@@ -76,7 +74,7 @@ export class RegisterPage implements OnInit {
     private readonly authService = inject(AuthService);
     private readonly navCtrl = inject(NavController);
     private readonly loadingCtrl = inject(LoadingController);
-    private readonly toastCtrl = inject(ToastController);
+    private readonly toastService = inject(ToastService);
 
     async ngOnInit() {
         if (await this.authService.isAuthenticated()) {
@@ -117,13 +115,9 @@ export class RegisterPage implements OnInit {
             }
 
             await this.navCtrl.navigateRoot(['/library'], { replaceUrl: true });
-        } catch (err: any) {
-            const toast = await this.toastCtrl.create({
-                message: err?.message,
-                duration: 3000,
-                color: 'danger',
-            });
-            await toast.present();
+        } catch (err) {
+            const message = err instanceof Error ? err.message : 'Registrierung fehlgeschlagen';
+            await this.toastService.show(message, 'danger');
         } finally {
             await loader.dismiss();
         }

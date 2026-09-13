@@ -15,7 +15,6 @@ import {
     IonTitle,
     IonToolbar,
     NavController,
-    ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { cameraOutline, star, starOutline } from 'ionicons/icons';
@@ -31,6 +30,8 @@ import {
     CollectionsService,
     CollectionWithBooks,
 } from '../../core/services/supabase/collections.service';
+import { ToastService } from '../../core/services/ui/toast.service';
+import { webPathToFile } from '../../core/utils/web-path-to-file.util';
 import { BookCoverComponent } from '../../shared/components/book-cover/book-cover.component';
 
 const STARS = [1, 2, 3, 4, 5] as const;
@@ -64,7 +65,7 @@ export class BookDetailPage implements OnInit {
     private readonly route = inject(ActivatedRoute);
     private readonly navCtrl = inject(NavController);
     private readonly alertCtrl = inject(AlertController);
-    private readonly toastCtrl = inject(ToastController);
+    private readonly toastService = inject(ToastService);
     private readonly booksService = inject(BooksService);
     private readonly collectionsService = inject(CollectionsService);
     readonly collections = computed(() => this.collectionsService.collectionsWithBooks());
@@ -83,23 +84,21 @@ export class BookDetailPage implements OnInit {
         try {
             this.book.set(await this.booksService.getUserBookById(this.userBookId));
         } catch (e) {
-            console.error('Load failed:', e);
+            console.error(e);
         } finally {
             this.isLoading.set(false);
         }
     }
 
-    /* ================= COVER ================= */
-
     async changeCover() {
         const hasPrivateCover = !!this.book()?.coverPath;
 
-        const options = [{ title: 'Foto aufnehmen' }, { title: 'Bild auswählen' }];
+        const options: { title: string; style?: ActionSheetButtonStyle }[] = [
+            { title: 'Foto aufnehmen' },
+            { title: 'Bild auswählen' },
+        ];
         if (hasPrivateCover) {
-            options.push({
-                title: 'Cover löschen',
-                style: ActionSheetButtonStyle.Destructive,
-            } as any);
+            options.push({ title: 'Cover löschen', style: ActionSheetButtonStyle.Destructive });
         }
 
         const result = await ActionSheet.showActions({
@@ -149,12 +148,14 @@ export class BookDetailPage implements OnInit {
         this.isChangingCover.set(true);
 
         try {
-            const file = await this.toFile(webPath, 'cover.jpg');
+            const file = await webPathToFile(webPath, 'cover.jpg');
             await this.booksService.uploadPrivateCover(this.userBookId, file);
             await this.load();
-            await this.showToast('Cover aktualisiert', 'success');
+            await this.toastService.show('Cover aktualisiert', 'success', { duration: 2000 });
         } catch (e) {
-            await this.showToast('Cover konnte nicht hochgeladen werden.', 'danger');
+            await this.toastService.show('Cover konnte nicht hochgeladen werden.', 'danger', {
+                duration: 2000,
+            });
             console.error(e);
         } finally {
             this.isChangingCover.set(false);
@@ -167,27 +168,16 @@ export class BookDetailPage implements OnInit {
         try {
             await this.booksService.removePrivateCover(this.userBookId);
             await this.load();
-            await this.showToast('Cover gelöscht', 'success');
+            await this.toastService.show('Cover gelöscht', 'success', { duration: 2000 });
         } catch (e) {
-            await this.showToast('Cover konnte nicht gelöscht werden.', 'danger');
+            await this.toastService.show('Cover konnte nicht gelöscht werden.', 'danger', {
+                duration: 2000,
+            });
             console.error(e);
         } finally {
             this.isChangingCover.set(false);
         }
     }
-
-    private async toFile(webPath: string, filename: string): Promise<File> {
-        const response = await fetch(webPath);
-        const blob = await response.blob();
-        return new File([blob], filename, { type: blob.type || 'image/jpeg' });
-    }
-
-    private async showToast(message: string, color: 'success' | 'danger') {
-        const toast = await this.toastCtrl.create({ message, duration: 2000, color });
-        await toast.present();
-    }
-
-    /* ================= STATUS ================= */
 
     async setStatus(status: ReadingStatus) {
         const previous = this.book();
@@ -203,8 +193,6 @@ export class BookDetailPage implements OnInit {
         }
     }
 
-    /* ================= RATING ================= */
-
     async setRating(value: number) {
         const previous = this.book();
         if (!previous) return;
@@ -219,8 +207,6 @@ export class BookDetailPage implements OnInit {
         }
     }
 
-    /* ================= LISTEN ================= */
-
     isInCollection(collection: CollectionWithBooks): boolean {
         return collection.books.some((b) => b.id === this.userBookId);
     }
@@ -232,8 +218,6 @@ export class BookDetailPage implements OnInit {
             await this.collectionsService.addBookToCollection(collection.id, this.userBookId);
         }
     }
-
-    /* ================= LÖSCHEN (BUCH) ================= */
 
     async deleteBook() {
         const book = this.book();

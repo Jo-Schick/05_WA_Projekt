@@ -1,84 +1,90 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/library"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Details</ion-title>
-  </ion-toolbar>
+    <ion-toolbar>
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/library"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Details</ion-title>
+    </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  @if (isLoading()) {
-    <div style="text-align: center; margin-top: 40px">
-      <ion-spinner></ion-spinner>
-    </div>
-  } @else if (book(); as b) {
-    <div class="book-header">
-      <div class="cover-column">
-        <app-book-cover
-          [privateCoverPath]="b.coverPath"
-          [coverPath]="b.publicBook.coverPath"
-          [title]="b.publicBook.title"
-          [scale]="2"
-        />
+    @if (isLoading()) {
+        <div style="text-align: center; margin-top: 40px">
+            <ion-spinner></ion-spinner>
+        </div>
+    } @else if (book(); as b) {
+        <div class="book-header">
+            <div class="cover-column">
+                <app-book-cover
+                    [privateCoverPath]="b.coverPath"
+                    [coverPath]="b.publicBook.coverPath"
+                    [title]="b.publicBook.title"
+                    [scale]="2"
+                />
+                <ion-button
+                    fill="outline"
+                    size="small"
+                    class="change-cover-button"
+                    style="width: 130px"
+                    [disabled]="isChangingCover()"
+                    (click)="changeCover()"
+                >
+                    <ion-icon name="camera-outline"></ion-icon>
+                    <ion-text>Cover ändern</ion-text>
+                </ion-button>
+            </div>
+            <div class="book-info">
+                <h1 class="book-title">{{ b.publicBook.title }}</h1>
+                <p class="book-authors">{{ b.publicBook.authors.join(', ') }}</p>
+            </div>
+        </div>
+
+        <h2 class="section-label">Status</h2>
+        <div class="status-grid">
+            @for (status of statusOrder; track status) {
+                <ion-button
+                    shape="round"
+                    [fill]="b.status === status ? 'solid' : 'outline'"
+                    (click)="setStatus(status)"
+                >
+                    {{ statusLabels[status] }}
+                </ion-button>
+            }
+        </div>
+
+        <h2 class="section-label">Eigene Listen</h2>
+        <div class="chip-row">
+            @for (collection of collections(); track collection.id) {
+                <ion-button
+                    size="small"
+                    shape="round"
+                    [fill]="isInCollection(collection) ? 'solid' : 'outline'"
+                    (click)="toggleCollection(collection)"
+                >
+                    {{ collection.name }}
+                </ion-button>
+            }
+        </div>
+
+        <h2 class="section-label">Bewertung</h2>
+        <div class="stars">
+            @for (starValue of stars; track starValue) {
+                <ion-icon
+                    [name]="starValue <= (b.rating ?? 0) ? 'star' : 'star-outline'"
+                    (click)="setRating(starValue)"
+                    class="star-icon"
+                ></ion-icon>
+            }
+        </div>
+
         <ion-button
-          fill="outline"
-          size="small"
-          class="change-cover-button"
-          style="width: 130px"
-          [disabled]="isChangingCover()"
-          (click)="changeCover()"
+            expand="block"
+            color="danger"
+            fill="outline"
+            class="delete-button"
+            (click)="deleteBook()"
         >
-          <ion-icon name="camera-outline"></ion-icon>
-          <ion-text>Cover ändern</ion-text>
+            Löschen
         </ion-button>
-      </div>
-      <div class="book-info">
-        <h1 class="book-title">{{ b.publicBook.title }}</h1>
-        <p class="book-authors">{{ b.publicBook.authors.join(', ') }}</p>
-      </div>
-    </div>
-
-    <h2 class="section-label">Status</h2>
-    <div class="status-grid">
-      @for (status of statusOrder; track status) {
-        <ion-button
-          shape="round"
-          [fill]="b.status === status ? 'solid' : 'outline'"
-          (click)="setStatus(status)"
-        >
-          {{ statusLabels[status] }}
-        </ion-button>
-      }
-    </div>
-
-    <h2 class="section-label">Eigene Listen</h2>
-    <div class="chip-row">
-      @for (collection of collections(); track collection.id) {
-        <ion-button
-          size="small"
-          shape="round"
-          [fill]="isInCollection(collection) ? 'solid' : 'outline'"
-          (click)="toggleCollection(collection)"
-        >
-          {{ collection.name }}
-        </ion-button>
-      }
-    </div>
-
-    <h2 class="section-label">Bewertung</h2>
-    <div class="stars">
-      @for (starValue of stars; track starValue) {
-        <ion-icon
-          [name]="starValue <= (b.rating ?? 0) ? 'star' : 'star-outline'"
-          (click)="setRating(starValue)"
-          class="star-icon"
-        ></ion-icon>
-      }
-    </div>
-
-    <ion-button expand="block" color="danger" fill="outline" class="delete-button" (click)="deleteBook()">
-      Löschen
-    </ion-button>
-  }
+    }
 </ion-content>

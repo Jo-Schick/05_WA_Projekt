@@ -1,9 +1,9 @@
 <div class="container" [style.width.px]="containerWidth()" (click)="onClick()">
-  <app-book-cover
-    [privateCoverPath]="entry().coverPath"
-    [coverPath]="entry().publicBook.coverPath"
-    [title]="entry().publicBook.title"
-    [scale]="coverScale"
-  />
-  <p class="title">{{ truncatedTitle() }}</p>
+    <app-book-cover
+        [privateCoverPath]="entry().coverPath"
+        [coverPath]="entry().publicBook.coverPath"
+        [title]="entry().publicBook.title"
+        [scale]="coverScale"
+    />
+    <p class="title">{{ truncatedTitle() }}</p>
 </div>

@@ -1,39 +1,46 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/library"></ion-back-button>
-    </ion-buttons>
-    <ion-title><ion-text color="dark"><h2>{{ collection()?.name }}</h2></ion-text></ion-title>
-  </ion-toolbar>
+    <ion-toolbar>
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/library"></ion-back-button>
+        </ion-buttons>
+        <ion-title
+            ><ion-text color="dark"
+                ><h2>{{ collection()?.name }}</h2></ion-text
+            ></ion-title
+        >
+    </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-text color="dark"><h1 class="title">{{ collection()?.name }}</h1></ion-text>
-    </ion-toolbar>
-  </ion-header>
+    <ion-header collapse="condense">
+        <ion-toolbar>
+            <ion-text color="dark"
+                ><h1 class="title">{{ collection()?.name }}</h1></ion-text
+            >
+        </ion-toolbar>
+    </ion-header>
 
-  @if (isLoading()) {
-    <div style="text-align: center; margin-top: 40px">
-      <ion-spinner></ion-spinner>
-    </div>
-  } @else if (collection(); as coll) {
-    @if (coll.books.length) {
-      <app-book-grid
-        [entries]="coll.books"
-        (bookClick)="goToDetail($event.id)"
-      />
+    @if (isLoading()) {
+        <div style="text-align: center; margin-top: 40px">
+            <ion-spinner></ion-spinner>
+        </div>
+    } @else if (collection(); as coll) {
+        @if (coll.books.length) {
+            <app-book-grid [entries]="coll.books" (bookClick)="goToDetail($event.id)" />
+        } @else {
+            <ion-text color="medium"><p class="empty-list-hint">Diese Liste ist leer</p></ion-text>
+        }
     } @else {
-      <ion-text color="medium"><p class="empty-list-hint">Diese Liste ist leer</p></ion-text>
+        <ion-text color="medium"><p class="empty-list-hint">Sammlung nicht gefunden</p></ion-text>
     }
-  } @else {
-    <ion-text color="medium"><p class="empty-list-hint">Sammlung nicht gefunden</p></ion-text>
-  }
 
-
-  <ion-button expand="block" color="danger" fill="outline" class="delete-button" (click)="deleteCollection()">
-    Löschen
-  </ion-button>
-
+    <ion-button
+        expand="block"
+        color="danger"
+        fill="outline"
+        class="delete-button"
+        (click)="deleteCollection()"
+    >
+        Löschen
+    </ion-button>
 </ion-content>

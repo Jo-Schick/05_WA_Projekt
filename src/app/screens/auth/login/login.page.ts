@@ -19,10 +19,10 @@ import {
     IonToolbar,
     LoadingController,
     NavController,
-    ToastController,
 } from '@ionic/angular';
 
 import { AuthService } from '../../../core/services/supabase/auth.service';
+import { ToastService } from '../../../core/services/ui/toast.service';
 
 @Component({
     selector: 'app-login',
@@ -44,13 +44,13 @@ import { AuthService } from '../../../core/services/supabase/auth.service';
     standalone: true,
 })
 export class LoginPage implements OnInit {
-    readonly email = signal('jonas.schick72@icloud.com');
-    readonly password = signal('12345678');
+    readonly email = signal('max.mustermann@example.com');
+    readonly password = signal('Test1234');
     readonly formValid = computed(() => this.email().length > 5 && this.password().length >= 6);
     private readonly authService = inject(AuthService);
     private readonly navCtrl = inject(NavController);
     private readonly loadingCtrl = inject(LoadingController);
-    private readonly toastCtrl = inject(ToastController);
+    private readonly toastService = inject(ToastService);
 
     async ngOnInit() {
         if (await this.authService.isAuthenticated()) {
@@ -71,24 +71,17 @@ export class LoginPage implements OnInit {
             const user = data.user;
 
             if (!user?.email_confirmed_at) {
-                const toast = await this.toastCtrl.create({
-                    message: 'Bitte bestätige zuerst deine E-Mail-Adresse.',
-                    duration: 3000,
-                    color: 'danger',
-                });
-                await toast.present();
+                await this.toastService.show(
+                    'Bitte bestätige zuerst deine E-Mail-Adresse.',
+                    'danger',
+                );
                 await this.authService.signOut();
                 return;
             }
 
             this.goToLibrary();
-        } catch (err: any) {
-            const toast = await this.toastCtrl.create({
-                message: 'Login fehlgeschlagen!',
-                duration: 3000,
-                color: 'danger',
-            });
-            await toast.present();
+        } catch {
+            await this.toastService.show('Login fehlgeschlagen!', 'danger');
         } finally {
             await loader.dismiss();
         }

@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { IonApp, IonRouterOutlet } from '@ionic/angular';
+
 import { AuthService } from './core/services/supabase/auth.service';
 import { BooksService } from './core/services/supabase/books.service';
 

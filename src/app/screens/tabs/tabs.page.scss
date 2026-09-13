@@ -1,23 +1,23 @@
 ion-tab-bar {
-  --background: var(--ion-color-light);
+    --background: var(--ion-color-light);
 
-  ion-tab-button {
-    --color: var(--ion-color-medium);
-    --color-selected: var(--ion-color-primary);
-  }
+    ion-tab-button {
+        --color: var(--ion-color-medium);
+        --color-selected: var(--ion-color-primary);
+    }
 
-  .fab-spacer {
-    --background: transparent;
-    pointer-events: none;
-  }
+    .fab-spacer {
+        --background: transparent;
+        pointer-events: none;
+    }
 }
 
 .tab-bar-fab {
     margin-bottom: var(--ion-safe-area-bottom);
 
-  ion-fab-button {
-    --box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-    width: 64px;
-    height: 64px;
-  }
+    ion-fab-button {
+        --box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        width: 64px;
+        height: 64px;
+    }
 }

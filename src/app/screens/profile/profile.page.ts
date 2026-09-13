@@ -22,7 +22,6 @@ import {
     IonToolbar,
     LoadingController,
     ModalController,
-    ToastController,
 } from '@ionic/angular';
 import { RefresherCustomEvent } from '@ionic/angular/lazy';
 
@@ -30,11 +29,11 @@ import { ProfileUpdate } from '../../core/models/profile.model';
 import { AuthService } from '../../core/services/supabase/auth.service';
 import { AvatarService } from '../../core/services/supabase/avatar.service';
 import { ProfileService } from '../../core/services/supabase/profile.service';
+import { ToastService } from '../../core/services/ui/toast.service';
+import { webPathToFile } from '../../core/utils/web-path-to-file.util';
 import { AvatarComponent } from '../../shared/components/avatar/avatar.component';
 
 import { AvatarCropModalComponent } from './avatar-crop-modal/avatar-crop-modal.component';
-
-type ToastColor = 'success' | 'danger';
 
 @Component({
     selector: 'app-profile',
@@ -74,7 +73,7 @@ export class ProfilePage implements OnInit {
     private readonly loaderCtrl = inject(LoadingController);
     private readonly avatarService = inject(AvatarService);
     private readonly authService = inject(AuthService);
-    private readonly toastCtrl = inject(ToastController);
+    private readonly toastService = inject(ToastService);
 
     async ngOnInit() {
         await this.loadProfile();
@@ -116,11 +115,11 @@ export class ProfilePage implements OnInit {
     async uploadAvatar(blob: Blob) {
         await this.withLoader(async () => {
             const file = new File([blob], 'avatar.jpg', { type: 'image/jpeg' });
-            // AvatarService.uploadAvatar() -> ProfileService.updateProfile()
-            // already updates the `profile` signal internally. Nothing to
-            // reassign here - the template re-renders on its own.
             await this.avatarService.uploadAvatar(file);
-            await this.showToast('Profilbild aktualisiert', 'success');
+            await this.toastService.show('Profilbild aktualisiert', 'success', {
+                duration: 2000,
+                anchored: true,
+            });
         });
     }
 
@@ -129,7 +128,10 @@ export class ProfilePage implements OnInit {
 
         await this.withLoader(async () => {
             await this.avatarService.removeAvatar();
-            await this.showToast('Profilbild gelöscht', 'success');
+            await this.toastService.show('Profilbild gelöscht', 'success', {
+                duration: 2000,
+                anchored: true,
+            });
         });
     }
 
@@ -137,7 +139,10 @@ export class ProfilePage implements OnInit {
         await this.withLoader(async () => {
             await this.profileService.updateProfile(this.editProfile());
             this.isEditMode.set(false);
-            await this.showToast('Profil gespeichert', 'success');
+            await this.toastService.show('Profil gespeichert', 'success', {
+                duration: 2000,
+                anchored: true,
+            });
         });
     }
 
@@ -195,7 +200,7 @@ export class ProfilePage implements OnInit {
         const webPath = await pickImage();
         if (!webPath) return;
 
-        const sourceFile = await this.toFile(webPath, 'avatar-source.png');
+        const sourceFile = await webPathToFile(webPath, 'avatar-source.png');
         const croppedBlob = await this.cropImage(sourceFile);
         if (!croppedBlob) return;
 
@@ -213,33 +218,17 @@ export class ProfilePage implements OnInit {
         return data ?? undefined;
     }
 
-    private async toFile(webPath: string, filename: string): Promise<File> {
-        const response = await fetch(webPath);
-        const blob = await response.blob();
-        return new File([blob], filename, { type: blob.type });
-    }
-
     private async withLoader(action: () => Promise<void>) {
         const loader = await this.loaderCtrl.create();
         await loader.present();
 
         try {
             await action();
-        } catch (error: any) {
-            await this.showToast(error.message ?? 'Ein Fehler ist aufgetreten', 'danger');
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Ein Fehler ist aufgetreten';
+            await this.toastService.show(message, 'danger', { duration: 2000, anchored: true });
         } finally {
             await loader.dismiss();
         }
-    }
-
-    private async showToast(message: string, color: ToastColor) {
-        const toast = await this.toastCtrl.create({
-            message,
-            duration: 2000,
-            color,
-            position: 'bottom',
-            positionAnchor: 'tab-bar',
-        });
-        await toast.present();
     }
 }

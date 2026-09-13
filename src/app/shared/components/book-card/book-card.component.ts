@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { LibraryEntry } from '../../../core/models/library-entry.model';
+import { truncateText } from '../../../core/utils/truncate-text.util';
 import { BookCoverComponent, getCoverWidth } from '../book-cover/book-cover.component';
 
 const MAX_TITLE_LENGTH = 30;
@@ -22,12 +23,9 @@ export class BookCardComponent {
     protected readonly coverScale = COVER_SCALE;
     protected readonly containerWidth = computed(() => getCoverWidth(COVER_SCALE));
 
-    readonly truncatedTitle = computed(() => {
-        const title = this.entry().publicBook.title;
-        return title.length > MAX_TITLE_LENGTH
-            ? `${title.slice(0, MAX_TITLE_LENGTH).trimEnd()}…`
-            : title;
-    });
+    readonly truncatedTitle = computed(() =>
+        truncateText(this.entry().publicBook.title, MAX_TITLE_LENGTH),
+    );
 
     onClick() {
         this.cardClick.emit(this.entry());

@@ -17,6 +17,7 @@ module.exports = tseslint.config(
       'android/**',
       'coverage/**',
       'node_modules/**',
+      'src/app/core/models/database.types.ts',
     ],
   },
   {

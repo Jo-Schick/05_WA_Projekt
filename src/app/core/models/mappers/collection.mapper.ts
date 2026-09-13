@@ -1,5 +1,5 @@
-import { Tables, TablesInsert, TablesUpdate } from '../database.types';
 import { Collection, CollectionDraft, CollectionUpdate } from '../collection.model';
+import { Tables, TablesInsert, TablesUpdate } from '../database.types';
 
 export function toCollection(row: Tables<'collections'>): Collection {
     return {

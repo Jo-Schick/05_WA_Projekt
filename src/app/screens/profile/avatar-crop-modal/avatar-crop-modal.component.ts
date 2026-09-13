@@ -26,11 +26,9 @@ import { ImageCroppedEvent, ImageCropperComponent } from 'ngx-image-cropper';
     ],
 })
 export class AvatarCropModalComponent implements OnInit {
-    // Von ModalController.create({ componentProps: { imageFile } }) direkt
-    // per Object.assign gesetzt - bewusst kein Signal, siehe Erklärung oben.
     imageFile!: File;
 
-    imageChangedEvent: any = '';
+    imageChangedEvent: Event | null = null;
     readonly croppedImageBlob = signal<Blob | undefined>(undefined);
 
     private readonly modalCtrl = inject(ModalController);
@@ -38,7 +36,7 @@ export class AvatarCropModalComponent implements OnInit {
     ngOnInit() {
         this.imageChangedEvent = {
             target: { files: [this.imageFile] },
-        };
+        } as unknown as Event;
     }
 
     imageCropped(event: ImageCroppedEvent) {

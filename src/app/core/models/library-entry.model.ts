@@ -7,7 +7,6 @@ export interface PublicBookSummary {
     coverPath: string | null;
 }
 
-/** A user_books row joined with its public_books summary - the shape used by all library list/detail views. */
 export interface LibraryEntry {
     id: string;
     status: ReadingStatus;
@@ -24,7 +23,6 @@ export interface LibraryEntryDetail extends LibraryEntry {
 
 export type LibraryByStatus = Record<string, LibraryEntry[]>;
 
-/** Fields the user can edit after adding a book (book-detail screen). Mirrors user_books row columns directly. */
 export interface UserBookUpdate {
     reading_status?: ReadingStatus;
     rating?: number | null;
