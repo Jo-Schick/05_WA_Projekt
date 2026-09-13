@@ -122,17 +122,5 @@ Login und Registrierung sind mit Test-Daten vorausgefüllt:
 - **E-Mail:** `max.mustermann@example.com`
 - **Passwort:** `Test1234`
 
-Bei **Variante B** ist der Account bereits vorhanden. Bei **Variante A** existiert dieser Account noch nicht, dieser muss zuerst erstellt werden. Dazu zum "Registrieren" navigieren und den Benutzer anlegen (Formular ist bereits ausgefüllt).
-
-## Weitere nützliche Befehle
-
-| Befehl                         | Beschreibung                                                          |
-|--------------------------------|-----------------------------------------------------------------------|
-| `npm start`                    | Startet den lokalen Dev-Server                                        |
-| `npm run build`                | Erstellt einen Produktionsbuild in `www/`                             |
-| `npm run lint`                 | Führt ESLint aus                                                      |
-| `npx supabase start` / `stop`  | Startet/stoppt die lokale Supabase-Instanz (nur Variante A)           |
-| `npx supabase status`          | Zeigt URLs und Keys der laufenden lokalen Instanz                     |
-| `npx supabase db reset`        | Baut die lokale Datenbank aus den Migrationen neu auf (Testdaten weg) |
-| `npx cap sync`                 | Synchronisiert Web-Build und Plugins mit den nativen Projekten        |
-| `npx cap open ios` / `android` | Öffnet das native Projekt direkt in Xcode / Android Studio            |
+Bei **Variante A** existiert dieser Account noch nicht, dieser muss zuerst erstellt werden. Dazu zum "Registrieren" navigieren und den Benutzer anlegen (Formular ist bereits ausgefüllt).  
+Bei **Variante B** ist der Account bereits vorhanden.
