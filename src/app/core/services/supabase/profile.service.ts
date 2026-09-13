@@ -38,22 +38,6 @@ export class ProfileService {
     }
 
     /**
-     * Fetches another user's profile, e.g. for a future "friends" view.
-     * `email` is always null here — we only ever know our own session's
-     * email, never another user's, and this must never change.
-     */
-    async getProfileById(userId: string): Promise<Profile | null> {
-        const { data, error } = await this.supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', userId)
-            .single();
-
-        if (error || !data) return null;
-        return toProfile(data, null);
-    }
-
-    /**
      * Updates the current user's profile row with the given fields and
      * refreshes the `profile` signal from the actual saved result.
      *

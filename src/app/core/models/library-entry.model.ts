@@ -19,11 +19,7 @@ export interface LibraryEntry {
 }
 
 export interface LibraryEntryDetail extends LibraryEntry {
-    notes: string | null;
     language: string | null;
-    format: string | null;
-    startedAt: string | null;
-    finishedAt: string | null;
 }
 
 export type LibraryByStatus = Record<string, LibraryEntry[]>;

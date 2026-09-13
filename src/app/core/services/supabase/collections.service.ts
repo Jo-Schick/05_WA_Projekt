@@ -11,7 +11,6 @@ const TABLE_COLLECTION_ITEMS = 'collection_items';
 export interface CollectionSummary {
     id: string;
     name: string;
-    isPublic: boolean;
 }
 
 export interface CollectionWithBooks extends CollectionSummary {
@@ -21,25 +20,19 @@ export interface CollectionWithBooks extends CollectionSummary {
 interface CollectionRow {
     id: string;
     name: string;
-    is_public: boolean;
     collection_items: { user_books: LibraryRow | null }[];
 }
 
 @Injectable({ providedIn: 'root' })
 export class CollectionsService {
     private readonly supabase = inject(SupabaseClientService);
+    private readonly _collectionsWithBooks = signal<CollectionWithBooks[]>([]);
+    readonly collectionsWithBooks = this._collectionsWithBooks.asReadonly();
+
     private get client() {
         return this.supabase.client;
     }
 
-    private readonly _collectionsWithBooks = signal<CollectionWithBooks[]>([]);
-    readonly collectionsWithBooks = this._collectionsWithBooks.asReadonly();
-
-    /**
-     * Lädt alle Collections des Users inklusive ihrer Bücher in einem Rutsch.
-     * Nutzt dieselbe verschachtelte Select-Syntax wie BooksService, nur über
-     * collection_items -> user_books -> public_books als zusätzliche Join-Ebene.
-     */
     async refreshCollections(): Promise<void> {
         const {
             data: { user },
@@ -54,7 +47,7 @@ export class CollectionsService {
             .from(TABLE_COLLECTIONS)
             .select(
                 `
-                id, name, is_public,
+                id, name,
                 collection_items (
                     user_books (
                         id, reading_status, rating, page_count,
@@ -73,7 +66,6 @@ export class CollectionsService {
             (data as unknown as CollectionRow[]).map((row) => ({
                 id: row.id,
                 name: row.name,
-                isPublic: row.is_public,
                 books: row.collection_items
                     .map((item) => item.user_books)
                     .filter((userBook): userBook is LibraryRow => userBook !== null)
@@ -91,7 +83,7 @@ export class CollectionsService {
 
         const { error } = await this.client
             .from(TABLE_COLLECTIONS)
-            .insert({ user_id: user.id, name, is_public: isPublic });
+            .insert({ user_id: user.id, name });
 
         if (error) throw error;
 

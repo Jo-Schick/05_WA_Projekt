@@ -80,7 +80,7 @@ export class RegisterPage implements OnInit {
 
     async ngOnInit() {
         if (await this.authService.isAuthenticated()) {
-            this.goToLibrary();
+            this.goToHome();
         }
     }
 
@@ -133,7 +133,7 @@ export class RegisterPage implements OnInit {
         this.navCtrl.navigateRoot(['/login']);
     }
 
-    goToLibrary() {
+    goToHome() {
         this.navCtrl.navigateRoot(['/home'], { replaceUrl: true });
     }
 }

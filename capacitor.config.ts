@@ -10,7 +10,7 @@ const config: CapacitorConfig = {
             resize: KeyboardResize.Body,
             style: KeyboardStyle.Default,
             resizeOnFullScreen: true,
-            autoBackdropColor: 'auto',
+            autoBackdropColor: 'dom',
         },
     },
 };

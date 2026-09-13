@@ -267,7 +267,6 @@ export class BooksService {
                 public_book_id: publicBookId,
                 reading_status: 'want_to_read' satisfies ReadingStatus,
                 rating: null,
-                notes: null,
                 ...toUserBookDraftFields(googleBook),
             })
             .select()

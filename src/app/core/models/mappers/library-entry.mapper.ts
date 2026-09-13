@@ -33,10 +33,6 @@ export function toLibraryEntry(row: LibraryRow): LibraryEntry {
 export function toLibraryEntryDetail(row: LibraryDetailRow): LibraryEntryDetail {
     return {
         ...toLibraryEntry(row),
-        notes: row.notes,
         language: row.language,
-        format: row.format,
-        startedAt: row.started_at,
-        finishedAt: row.finished_at,
     };
 }

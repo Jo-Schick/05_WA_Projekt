@@ -25,14 +25,6 @@ export class CoverService {
         return error ? null : data;
     }
 
-    async getSignedPublicCoverUrl(coverPath: string): Promise<string | null> {
-        const { data, error } = await this.client.storage
-            .from(CoverService.PUBLIC_COVERS_BUCKET)
-            .createSignedUrl(coverPath, 3600); // 1 Stunde gültig
-
-        return error ? null : data.signedUrl;
-    }
-
     /** Downloads the source image and re-hosts it in the public covers bucket, returning its storage path. */
     async downloadCoverViaEdgeFunction(publicBookId: string, imageUrl: string): Promise<string> {
         const { data, error } = await this.client.functions.invoke(DOWNLOAD_COVER_FUNCTION, {
