@@ -45,7 +45,7 @@ npm install
    Anschließend den API-Key dort hinterlegen:
 
     ```
-    GOOGLE_BOOKS_API_KEY=<Google Books API Key>
+    GOOGLE_BOOKS_API_KEY=Google Books API Key
     ```
 
    Falls Supabase bereits läuft, einmal neu starten, damit die Edge Function die Variable lädt:
@@ -66,8 +66,8 @@ npm install
     ```ts
     export const environment = {
        production: false,
-       supabaseUrl: '<API URL aus Schritt 1, z.B. http://127.0.0.1:54321>',
-       supabaseKey: '<anon key aus Schritt 1>',
+       supabaseUrl: 'API URL aus Schritt 1, z.B. http://127.0.0.1:54321',
+       supabaseKey: 'anon key aus Schritt 1',
     };
     ```
 

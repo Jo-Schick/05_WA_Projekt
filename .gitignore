@@ -49,8 +49,8 @@ DerivedData/
 *.xcodeproj/xcuserdata/
 
 # --- Supabase / secrets ---
-supabase/functions/.env.*
 supabase/functions/.env
+!supabase/functions/.env.example
 .env.local
 .env.*.local
 !.env.example.local
