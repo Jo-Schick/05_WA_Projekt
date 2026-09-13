@@ -14,12 +14,25 @@
     </div>
   } @else if (book(); as b) {
     <div class="book-header">
-      <app-book-cover
-        [privateCoverPath]="b.coverPath"
-        [coverPath]="b.publicBook.coverPath"
-        [title]="b.publicBook.title"
-        [scale]="2"
-      />
+      <div class="cover-column">
+        <app-book-cover
+          [privateCoverPath]="b.coverPath"
+          [coverPath]="b.publicBook.coverPath"
+          [title]="b.publicBook.title"
+          [scale]="2"
+        />
+        <ion-button
+          fill="outline"
+          size="small"
+          class="change-cover-button"
+          style="width: 130px"
+          [disabled]="isChangingCover()"
+          (click)="changeCover()"
+        >
+          <ion-icon name="camera-outline"></ion-icon>
+          <ion-text>Cover ändern</ion-text>
+        </ion-button>
+      </div>
       <div class="book-info">
         <h1 class="book-title">{{ b.publicBook.title }}</h1>
         <p class="book-authors">{{ b.publicBook.authors.join(', ') }}</p>
