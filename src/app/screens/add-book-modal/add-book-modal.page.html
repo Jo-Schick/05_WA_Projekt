@@ -1,0 +1,212 @@
+@switch (step()) {
+
+  @case ('entry') {
+    <ion-header [translucent]="true">
+      <ion-toolbar>
+        <ion-buttons slot="end">
+          <ion-button (click)="close()">Fertig</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content [fullscreen]="true" class="ion-padding">
+      <ion-header collapse="condense">
+        <ion-toolbar>
+          <ion-title size="large">Buch hinzufügen</ion-title>
+        </ion-toolbar>
+      </ion-header>
+
+      <div class="entry-actions">
+        <ion-button expand="block" size="large" (click)="scan()">Scan</ion-button>
+
+        <div class="secondary-actions">
+          <ion-button expand="block" fill="outline" (click)="enterManually()">Manuell eingeben</ion-button>
+          <ion-button expand="block" fill="outline" (click)="enterSearch()">Buch suchen</ion-button>
+        </div>
+      </div>
+    </ion-content>
+  }
+
+  @case ('search') {
+    <ion-header [translucent]="true">
+      <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-back-button (click)="goBack()" text="Zurück"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Buch suchen</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="close()">Schließen</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content [fullscreen]="true">
+      <ion-segment [ngModel]="searchMode()" (ngModelChange)="searchMode.set($event)" (ionChange)="onModeChange()">
+        <ion-segment-button value="normal">
+          <ion-label>Suche</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="isbn">
+          <ion-label>ISBN</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+
+      <ion-item lines="none">
+        <ion-searchbar
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+          (keyup.enter)="searchBooks()"
+          (ionClear)="clearResults()"
+          [placeholder]="searchMode() === 'isbn' ? 'ISBN eingeben' : 'Titel, Autor'"
+        >
+        </ion-searchbar>
+      </ion-item>
+
+      @if (isLoading()) {
+        <ion-list>
+          @for (_ of skeletonArray; track $index) {
+            <ion-item>
+              <div slot="start" style="width: 60px">
+                <ion-skeleton-text [animated]="true" style="width: 60px; height: 90px; border-radius: 6px"></ion-skeleton-text>
+              </div>
+              <ion-label>
+                <h2><ion-skeleton-text [animated]="true" style="width: 80%"></ion-skeleton-text></h2>
+                <p><ion-skeleton-text [animated]="true" style="width: 60%"></ion-skeleton-text></p>
+                <p><ion-skeleton-text [animated]="true" style="width: 40%"></ion-skeleton-text></p>
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      }
+
+      @if (!isLoading() && results().length > 0) {
+        <ion-list>
+          @for (book of results(); track book) {
+            <ion-item [button]="true" (click)="selectBook(book)">
+              <div class="book-cover" slot="start">
+                @if (getCoverUrl(book)) {
+                  <img [src]="getCoverUrl(book)" />
+                } @else {
+                  <div class="book-cover placeholder"></div>
+                }
+              </div>
+              <ion-label>
+                <h2>{{ book.volumeInfo.title }}</h2>
+                <p>{{ book.volumeInfo.authors?.join(', ') }}</p>
+                @if (book.volumeInfo.publishedDate) {
+                  <p>{{ book.volumeInfo.publishedDate }}</p>
+                }
+              </ion-label>
+            </ion-item>
+          }
+        </ion-list>
+
+        <ion-infinite-scroll threshold="100px" (ionInfinite)="loadMore($event)">
+          <ion-infinite-scroll-content loadingSpinner="dots" loadingText="Weitere Bücher werden geladen...">
+          </ion-infinite-scroll-content>
+        </ion-infinite-scroll>
+      }
+
+      @if (noResults()) {
+        <div>
+          <p style="text-align: center; margin-top: 24px">Keine Ergebnisse gefunden</p>
+        </div>
+      }
+    </ion-content>
+  }
+
+  @case ('preview') {
+    <ion-header [translucent]="true">
+      <ion-toolbar>
+        <ion-buttons slot="start">
+          <ion-back-button (click)="goBack()" text="Zurück"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Buch hinzufügen</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="close()">Schließen</ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content [fullscreen]="true">
+      <div class="cover-section">
+        <app-book-cover [previewUrl]="previewUrl()" [title]="title() || 'Buch'" [scale]="2.2" />
+        <ion-button fill="outline" size="small" (click)="pickOwnPhoto()">
+          <ion-icon slot="start" name="camera-outline"></ion-icon>
+          Eigenes Cover wählen
+        </ion-button>
+      </div>
+
+      <ion-list [inset]="true">
+        <ion-item>
+          <ion-input
+            label="Titel"
+            labelPlacement="stacked"
+            [ngModel]="title()"
+            (ngModelChange)="title.set($event)"
+            placeholder="Titel des Buchs"
+          ></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-input
+            label="Autor(en)"
+            labelPlacement="stacked"
+            [ngModel]="authors()"
+            (ngModelChange)="authors.set($event)"
+            placeholder="Mit Komma trennen"
+          ></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-input
+            label="Erscheinungsdatum"
+            labelPlacement="stacked"
+            [ngModel]="publishedDate()"
+            (ngModelChange)="publishedDate.set($event)"
+            placeholder="z.B. 2024"
+          ></ion-input>
+        </ion-item>
+
+        <ion-item>
+          <ion-select
+            label="Sprache"
+            labelPlacement="stacked"
+            placeholder="Sprache wählen"
+            [ngModel]="language()"
+            (ngModelChange)="language.set($event)"
+            interface="popover"
+          >
+            @for (option of languageOptions; track option.code) {
+              <ion-select-option [value]="option.code">{{ option.label }}</ion-select-option>
+            }
+          </ion-select>
+        </ion-item>
+
+        <ion-item>
+          <ion-input
+            label="Seitenzahl"
+            labelPlacement="stacked"
+            type="number"
+            [ngModel]="pageCount()"
+            (ngModelChange)="pageCount.set($event)"
+          ></ion-input>
+        </ion-item>
+
+        <ion-item lines="none">
+          <ion-input
+            label="ISBN"
+            labelPlacement="stacked"
+            [ngModel]="isbn()"
+            (ngModelChange)="isbn.set($event)"
+          ></ion-input>
+        </ion-item>
+      </ion-list>
+
+      <div class="action-wrapper">
+        <ion-button expand="block" [disabled]="!canSave()" (click)="saveBook()">
+          Zur Bibliothek hinzufügen
+        </ion-button>
+      </div>
+    </ion-content>
+  }
+}

@@ -57,7 +57,7 @@ supabase/functions/.env
 src/environments/environment.ts
 src/environments/environment.*.ts
 !src/environments/environment.example.ts
-supabase/.temp/
+supabase_old/.temp/
 
 # --- Testing / coverage (Vitest) ---
 /coverage

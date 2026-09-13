@@ -1,6 +1,8 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title><ion-text color="dark"><h2>Statistik</h2></ion-text></ion-title>
+    <ion-title>
+      <ion-text color="dark"><h2>Statistik</h2></ion-text>
+    </ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -10,4 +12,58 @@
       <ion-text color="dark"><h1 class="title">Statistik</h1></ion-text>
     </ion-toolbar>
   </ion-header>
+
+  @if (isLoading()) {
+    <div style="text-align: center; margin-top: 40px">
+      <ion-spinner></ion-spinner>
+    </div>
+  } @else {
+
+    <div class="streak-row">
+      <span class="streak-value">{{ currentStreak() }}</span>
+      <span class="streak-label">{{ currentStreak() === 1 ? 'Tag Streak' : 'Tage Streak' }}</span>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-card kpi-plain">
+        <div class="kpi-value">{{ formatInt(totalBooksFinished()) }}</div>
+        <div class="kpi-label">{{ totalBooksFinished() > 1 ? "Bücher" : "Buch" }} gelesen</div>
+      </div>
+      <div class="kpi-card kpi-plain">
+        <div class="kpi-value">{{ formatInt(totalPagesReadAllTime()) }}</div>
+        <div class="kpi-label">{{ totalPagesReadAllTime() > 1 ? "Seiten" : "Seite" }} gelesen</div>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-card kpi-plain">
+        <div class="kpi-value">{{ formatDecimal(averageRating()) }}</div>
+        <div class="kpi-label">⌀ Bewertung</div>
+      </div>
+      <div class="kpi-card kpi-plain">
+        <div class="kpi-value">{{ formatInt(averagePagesPerBook()) }}</div>
+        <div class="kpi-label">⌀ Seiten pro Buch</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <span class="section-label">Sammlung</span>
+
+      @for (status of statusOrder; track status) {
+        <div class="status-row">
+          <div class="status-row-header">
+            <span>{{ statusLabels[status] }}</span>
+            <span>{{ statusCounts()[status] }}</span>
+          </div>
+          <div class="status-bar-track">
+            <div
+              class="status-bar-fill"
+              [style.width.%]="(statusCounts()[status] / maxStatusCount()) * 100"
+              [style.background]="statusBarColors()[status]"
+            ></div>
+          </div>
+        </div>
+      }
+    </div>
+  }
 </ion-content>

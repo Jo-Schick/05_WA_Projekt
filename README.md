@@ -57,7 +57,7 @@ npx supabase db push
 
 Anschließend die `Project URL` und den `anon`/`publishable` Key aus den Supabase-Projekteinstellungen (API-Bereich) notieren.
 
-Die Storage-Buckets (`covers`, öffentlich; `avatars`, privat) werden über `supabase/config.toml` mit angelegt.
+Die Storage-Buckets (`covers`, öffentlich; `avatars`, privat) werden über `supabase_old/config.toml` mit angelegt.
 
 ### 3. Environment-Variablen konfigurieren
 

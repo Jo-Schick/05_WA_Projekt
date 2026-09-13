@@ -41,6 +41,21 @@ export const routes: Routes = [
                 loadComponent: () => import('./screens/home/home.page').then((m) => m.HomePage),
                 canMatch: [authGuard],
             },
+            {
+                path: 'home/book/:id',
+                loadComponent: () =>
+                    import('./screens/book-detail/book-detail.page').then((m) => m.BookDetailPage),
+            },
+            {
+                path: 'home/collection/:id',
+                loadComponent: () =>
+                    import('./screens/collection/collection.page').then((m) => m.CollectionPage),
+            },
+            {
+                path: 'home/status/:status',
+                loadComponent: () =>
+                    import('./screens/status/status.page').then((m) => m.StatusPage),
+            },
 
             {
                 path: 'library',
@@ -53,6 +68,17 @@ export const routes: Routes = [
                 loadComponent: () =>
                     import('./screens/book-detail/book-detail.page').then((m) => m.BookDetailPage),
             },
+            {
+                path: 'library/collection/:id',
+                loadComponent: () =>
+                    import('./screens/collection/collection.page').then((m) => m.CollectionPage),
+            },
+            {
+                path: 'library/status/:status',
+                loadComponent: () =>
+                    import('./screens/status/status.page').then((m) => m.StatusPage),
+            },
+
             {
                 path: 'statistics',
                 loadComponent: () =>
@@ -78,13 +104,8 @@ export const routes: Routes = [
 
     {
         path: 'add-book',
-        loadComponent: () => import('./screens/add-book/add-book.page').then((m) => m.AddBookPage),
-        canMatch: [authGuard],
-    },
-    {
-        path: 'book-preview',
         loadComponent: () =>
-            import('./screens/book-preview/book-preview.page').then((m) => m.BookPreviewPage),
+            import('./screens/add-book-modal/add-book-modal.page').then((m) => m.AddBookModalPage),
         canMatch: [authGuard],
     },
 

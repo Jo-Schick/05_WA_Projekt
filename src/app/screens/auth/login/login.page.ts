@@ -7,7 +7,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import {
     IonButton,
     IonContent,
@@ -19,6 +18,7 @@ import {
     IonTitle,
     IonToolbar,
     LoadingController,
+    NavController,
     ToastController,
 } from '@ionic/angular';
 
@@ -44,15 +44,13 @@ import { AuthService } from '../../../core/services/supabase/auth.service';
     standalone: true,
 })
 export class LoginPage implements OnInit {
-    private readonly authService = inject(AuthService);
-    private readonly router = inject(Router);
-    private readonly loadingCtrl = inject(LoadingController);
-    private readonly toastCtrl = inject(ToastController);
-
     readonly email = signal('jonas.schick72@icloud.com');
     readonly password = signal('12345678');
-
     readonly formValid = computed(() => this.email().length > 5 && this.password().length >= 6);
+    private readonly authService = inject(AuthService);
+    private readonly navCtrl = inject(NavController);
+    private readonly loadingCtrl = inject(LoadingController);
+    private readonly toastCtrl = inject(ToastController);
 
     async ngOnInit() {
         if (await this.authService.isAuthenticated()) {
@@ -97,14 +95,14 @@ export class LoginPage implements OnInit {
     }
 
     goToRegister() {
-        this.router.navigate(['/register']);
+        this.navCtrl.navigateRoot(['/register']);
     }
 
     goToForgotPassword() {
-        this.router.navigate(['/forgot-password']);
+        this.navCtrl.navigateForward(['/forgot-password']);
     }
 
     goToLibrary() {
-        this.router.navigate(['/home'], { replaceUrl: true });
+        this.navCtrl.navigateRoot(['/home'], { replaceUrl: true });
     }
 }

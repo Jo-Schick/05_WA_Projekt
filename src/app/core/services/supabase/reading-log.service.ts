@@ -57,7 +57,7 @@ export class ReadingLogService {
         if (!user) throw new Error('Not authenticated');
 
         const previous = await this.getLatestReadingLogEntry(userBookId);
-        const pagesRead = Math.max(0, newCurrentPage - (previous?.currentPage ?? 0));
+        const pagesRead = newCurrentPage - (previous?.currentPage ?? 0);
 
         const { error } = await this.client.from(TABLE_READING_LOG).insert({
             user_id: user.id,
@@ -119,5 +119,39 @@ export class ReadingLogService {
             );
 
         return `${target.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
+    }
+
+    /** Alle Kalendertage (yyyy-MM-dd), an denen mindestens ein Leseeintrag existiert - Basis für die Serien-Berechnung. */
+    async getDistinctReadingDays(): Promise<Set<string>> {
+        const user = await this.auth.getUser();
+        if (!user) throw new Error('Not authenticated');
+
+        const { data, error } = await this.client
+            .from(TABLE_READING_LOG)
+            .select('created_at')
+            .eq('user_id', user.id)
+            .gt('pages_read', 0);
+
+        if (error) throw error;
+
+        return new Set((data ?? []).map((row) => row.created_at.slice(0, 10)));
+    }
+
+    async getTotalPagesReadByBook(): Promise<Record<string, number>> {
+        const user = await this.auth.getUser();
+        if (!user) throw new Error('Not authenticated');
+
+        const { data, error } = await this.client
+            .from(TABLE_READING_LOG)
+            .select('user_book_id, pages_read')
+            .eq('user_id', user.id);
+
+        if (error) throw error;
+
+        const totals: Record<string, number> = {};
+        for (const row of data ?? []) {
+            totals[row.user_book_id] = (totals[row.user_book_id] ?? 0) + row.pages_read;
+        }
+        return totals;
     }
 }

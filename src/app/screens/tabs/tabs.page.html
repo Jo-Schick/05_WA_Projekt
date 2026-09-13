@@ -10,7 +10,6 @@
       <ion-label>Bibliothek</ion-label>
     </ion-tab-button>
 
-    <!-- Leerer Platzhalter, damit die Tab-Bar Platz für den FAB freihält -->
     <ion-tab-button disabled class="fab-spacer"></ion-tab-button>
 
     <ion-tab-button tab="statistics" href="/statistics">
@@ -24,7 +23,6 @@
     </ion-tab-button>
   </ion-tab-bar>
 
-  <!-- FAB liegt außerhalb der Tab-Bar, wird per CSS absolut darüber positioniert -->
   <ion-fab slot="fixed" vertical="bottom" horizontal="center" class="tab-bar-fab">
     <ion-fab-button (click)="openAddBook()">
       <ion-icon name="add"></ion-icon>

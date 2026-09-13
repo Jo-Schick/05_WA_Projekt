@@ -1,42 +1,35 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import {
+    AlertController,
     IonBackButton,
     IonButton,
     IonButtons,
     IonContent,
     IonHeader,
     IonIcon,
-    IonInput,
-    IonItem,
-    IonLabel,
-    IonList,
-    IonProgressBar,
-    IonSelect,
-    IonSelectOption,
     IonSpinner,
-    IonText,
-    IonTextarea,
     IonTitle,
     IonToolbar,
+    NavController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { star, starOutline } from 'ionicons/icons';
 
 import { ReadingStatus } from '../../core/models/enums';
-import { STATUS_LABELS } from '../../core/models/library-entry.model';
+import {
+    LibraryEntryDetail,
+    STATUS_LABELS,
+    STATUS_ORDER,
+} from '../../core/models/library-entry.model';
 import { BooksService } from '../../core/services/supabase/books.service';
+import {
+    CollectionsService,
+    CollectionWithBooks,
+} from '../../core/services/supabase/collections.service';
+import { BookCoverComponent } from '../../shared/components/book-cover/book-cover.component';
 
 const STARS = [1, 2, 3, 4, 5] as const;
-
-const LANGUAGE_LABELS: Record<string, string> = {
-    de: 'Deutsch',
-    en: 'Englisch',
-    fr: 'Französisch',
-    es: 'Spanisch',
-    it: 'Italienisch',
-};
 
 @Component({
     selector: 'app-book-detail',
@@ -44,7 +37,6 @@ const LANGUAGE_LABELS: Record<string, string> = {
     templateUrl: './book-detail.page.html',
     styleUrls: ['./book-detail.page.scss'],
     imports: [
-        FormsModule,
         IonContent,
         IonHeader,
         IonToolbar,
@@ -52,46 +44,24 @@ const LANGUAGE_LABELS: Record<string, string> = {
         IonButtons,
         IonButton,
         IonBackButton,
-        IonList,
-        IonItem,
-        IonLabel,
-        IonTextarea,
-        IonSelect,
-        IonSelectOption,
         IonIcon,
-        IonInput,
         IonSpinner,
+        BookCoverComponent,
     ],
 })
 export class BookDetailPage implements OnInit {
-    private readonly route = inject(ActivatedRoute);
-    private readonly booksService = inject(BooksService);
-
-    private readonly userBookId = this.route.snapshot.paramMap.get('id')!;
-
     readonly isLoading = signal(true);
-    readonly isEditMode = signal(false);
-
-    readonly title = signal('');
-    readonly authors = signal('');
-    // publisher existiert nicht in public_books - Spalte müsste ergänzt werden, falls benötigt.
-    readonly publisher = signal<string | null>(null);
-    readonly coverUrl = signal<string | null>(null);
-    // TODO: `progress` gibt es aktuell nicht in user_books. Muss als Spalte
-    // ergänzt werden (z.B. `current_page numeric`), bevor das hier wieder
-    // funktionale Bedeutung hat. Bis dahin bewusst nicht angebunden.
-    // readonly progress = signal(0);
-
-    readonly status = signal<ReadingStatus>('want_to_read');
-    readonly rating = signal<number | null>(null);
-    readonly notes = signal<string | null>(null);
-    readonly language = signal<string | null>(null);
-    readonly pageCount = signal<number | null>(null);
-    readonly format = signal<string | null>(null);
-    readonly startedAt = signal<string | null>(null);
-    readonly finishedAt = signal<string | null>(null);
-
-    readonly stars = STARS;
+    readonly book = signal<LibraryEntryDetail | null>(null);
+    protected readonly statusOrder = STATUS_ORDER;
+    protected readonly statusLabels = STATUS_LABELS;
+    protected readonly stars = STARS;
+    private readonly route = inject(ActivatedRoute);
+    private readonly navCtrl = inject(NavController);
+    private readonly alertCtrl = inject(AlertController);
+    private readonly booksService = inject(BooksService);
+    private readonly collectionsService = inject(CollectionsService);
+    readonly collections = computed(() => this.collectionsService.collectionsWithBooks());
+    private readonly userBookId = this.route.snapshot.paramMap.get('id')!;
 
     constructor() {
         addIcons({ star, starOutline });
@@ -104,25 +74,7 @@ export class BookDetailPage implements OnInit {
     async load() {
         this.isLoading.set(true);
         try {
-            const book = await this.booksService.getUserBookById(this.userBookId);
-
-            this.title.set(book.publicBook.title);
-            this.authors.set(book.publicBook.authors.join(', '));
-
-            // Aktuell nur das öffentliche (geteilte) Cover angebunden.
-            // TODO: Falls ein privates Cover gesetzt ist (book.privateCoverExtension),
-            // müsste das über einen authentifizierten Download analog zu
-            // AvatarService.downloadAvatar() geladen werden - dafür gibt es
-            // noch keinen BookCoverService. Bis dahin: öffentliches Cover als Fallback.
-
-            this.status.set(book.status);
-            this.rating.set(book.rating);
-            this.notes.set(book.notes);
-            this.language.set(book.language);
-            this.pageCount.set(book.pageCount);
-            this.format.set(book.format);
-            this.startedAt.set(book.startedAt);
-            this.finishedAt.set(book.finishedAt);
+            this.book.set(await this.booksService.getUserBookById(this.userBookId));
         } catch (e) {
             console.error('Load failed:', e);
         } finally {
@@ -130,45 +82,74 @@ export class BookDetailPage implements OnInit {
         }
     }
 
-    /* ================= RATING ================= */
+    /* ================= STATUS ================= */
 
-    setRating(value: number) {
-        this.rating.set(value);
-    }
+    async setStatus(status: ReadingStatus) {
+        const previous = this.book();
+        if (!previous || previous.status === status) return;
 
-    /* ================= EDIT ================= */
+        this.book.set({ ...previous, status });
 
-    toggleEdit() {
-        if (this.isEditMode()) {
-            this.save();
-        } else {
-            this.isEditMode.set(true);
+        try {
+            await this.booksService.updateUserBook(this.userBookId, { reading_status: status });
+        } catch (e) {
+            this.book.set(previous);
+            console.error(e);
         }
     }
 
-    async save() {
-        await this.booksService.updateUserBook(this.userBookId, {
-            reading_status: this.status(),
-            rating: this.rating(),
-            notes: this.notes(),
-            language: this.language(),
-            page_count: this.pageCount(),
-            format: this.format(),
-            started_at: this.startedAt(),
-            finished_at: this.finishedAt(),
+    /* ================= RATING ================= */
+
+    async setRating(value: number) {
+        const previous = this.book();
+        if (!previous) return;
+
+        this.book.set({ ...previous, rating: value });
+
+        try {
+            await this.booksService.updateUserBook(this.userBookId, { rating: value });
+        } catch (e) {
+            this.book.set(previous);
+            console.error(e);
+        }
+    }
+
+    /* ================= LISTEN ================= */
+
+    isInCollection(collection: CollectionWithBooks): boolean {
+        return collection.books.some((b) => b.id === this.userBookId);
+    }
+
+    async toggleCollection(collection: CollectionWithBooks) {
+        if (this.isInCollection(collection)) {
+            await this.collectionsService.removeBookFromCollection(collection.id, this.userBookId);
+        } else {
+            await this.collectionsService.addBookToCollection(collection.id, this.userBookId);
+        }
+    }
+
+    /* ================= LÖSCHEN ================= */
+
+    async deleteBook() {
+        const book = this.book();
+        if (!book) return;
+
+        const alert = await this.alertCtrl.create({
+            header: 'Buch löschen',
+            message: `Möchtest du „${book.publicBook.title}“ wirklich aus deiner Bibliothek entfernen?`,
+            buttons: [
+                { text: 'Abbrechen', role: 'cancel' },
+                {
+                    text: 'Löschen',
+                    role: 'destructive',
+                    handler: async () => {
+                        await this.booksService.deleteUserBook(this.userBookId);
+                        this.navCtrl.back();
+                    },
+                },
+            ],
         });
 
-        this.isEditMode.set(false);
-    }
-
-    /* ================= LABELS ================= */
-
-    getLanguageLabel(code: string | null): string {
-        if (!code) return '—';
-        return LANGUAGE_LABELS[code] ?? code.toUpperCase();
-    }
-
-    getStatusLabel(status: ReadingStatus): string {
-        return STATUS_LABELS[status] ?? status;
+        await alert.present();
     }
 }

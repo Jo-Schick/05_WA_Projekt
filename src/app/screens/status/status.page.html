@@ -1,0 +1,29 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/library"></ion-back-button>
+    </ion-buttons>
+    <ion-title><ion-text color="dark"><h2>{{ statusLabel() }}</h2></ion-text></ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-text color="dark"><h1 class="title">{{ statusLabel() }}</h1></ion-text>
+    </ion-toolbar>
+  </ion-header>
+
+  @if (isLoading()) {
+    <div style="text-align: center; margin-top: 40px">
+      <ion-spinner></ion-spinner>
+    </div>
+  } @else if (books().length) {
+      <app-book-grid
+        [entries]="books()"
+        (bookClick)="goToDetail($event.id)"
+      />
+  } @else {
+    <ion-text color="medium"><p class="empty-list-hint">Diese Liste ist leer</p></ion-text>
+  }
+</ion-content>

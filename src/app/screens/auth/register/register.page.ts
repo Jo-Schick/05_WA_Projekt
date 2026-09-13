@@ -7,7 +7,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import {
     IonButton,
     IonContent,
@@ -23,6 +22,7 @@ import {
     IonTitle,
     IonToolbar,
     LoadingController,
+    NavController,
     ToastController,
 } from '@ionic/angular';
 
@@ -52,28 +52,19 @@ import { AuthService, SignUpProfileData } from '../../../core/services/supabase/
     standalone: true,
 })
 export class RegisterPage implements OnInit {
-    private readonly authService = inject(AuthService);
-    private readonly router = inject(Router);
-    private readonly loadingCtrl = inject(LoadingController);
-    private readonly toastCtrl = inject(ToastController);
-
     // Account
     readonly email = signal('jonas.schick72@icloud.com');
     readonly password = signal('12345678');
     readonly confirmPassword = signal('12345678');
-
     // Profil (== spätere profiles-Zeile, ohne Avatar)
     readonly username = signal('joschick');
     readonly firstName = signal('Jonas');
     readonly lastName = signal('Schick');
     readonly phoneNumber = signal('01738926694');
     readonly dateOfBirth = signal<string | null>('2001-02-07');
-
     readonly usernameError = signal<string | null>(null);
     readonly today = new Date().toISOString();
-
     readonly passwordMismatch = computed(() => this.password() !== this.confirmPassword());
-
     readonly formValid = computed(
         () =>
             this.username().length >= 5 &&
@@ -82,6 +73,10 @@ export class RegisterPage implements OnInit {
             this.lastName().trim().length > 0 &&
             !this.passwordMismatch(),
     );
+    private readonly authService = inject(AuthService);
+    private readonly navCtrl = inject(NavController);
+    private readonly loadingCtrl = inject(LoadingController);
+    private readonly toastCtrl = inject(ToastController);
 
     async ngOnInit() {
         if (await this.authService.isAuthenticated()) {
@@ -121,7 +116,7 @@ export class RegisterPage implements OnInit {
                 throw error;
             }
 
-            await this.router.navigate(['/library'], { replaceUrl: true });
+            await this.navCtrl.navigateRoot(['/library'], { replaceUrl: true });
         } catch (err: any) {
             const toast = await this.toastCtrl.create({
                 message: err?.message,
@@ -135,10 +130,10 @@ export class RegisterPage implements OnInit {
     }
 
     goToLogin() {
-        this.router.navigate(['/login']);
+        this.navCtrl.navigateRoot(['/login']);
     }
 
     goToLibrary() {
-        this.router.navigate(['/home'], { replaceUrl: true });
+        this.navCtrl.navigateRoot(['/home'], { replaceUrl: true });
     }
 }

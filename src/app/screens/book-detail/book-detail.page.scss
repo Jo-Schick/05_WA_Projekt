@@ -1,35 +1,59 @@
-.cover-wrapper {
-    display: flex;
-    justify-content: center;
-    margin: 24px 0 12px;
+.book-header {
+  display: flex;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 24px;
 }
 
-.cover-image {
-    width: 160px;
-    aspect-ratio: 2/3;
-    object-fit: cover;
-    border-radius: 8px;
+.book-info {
+  flex: 1;
+  min-width: 0;
 }
 
-.progress-wrapper {
-    width: 150px;
-    margin: 0 auto;
+.book-title {
+  margin: 0 0 4px;
 }
 
-.progress-text {
-    display: block;
-    text-align: center;
-    margin-top: 6px;
-    font-size: 13px;
+.book-authors {
+  margin: 0;
+  color: var(--ion-color-medium);
+}
+
+.section-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin: 24px 0 8px;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .stars {
-    display: flex;
-    gap: 4px;
-    font-size: 22px;
+  display: flex;
+  gap: 4px;
 }
 
 .star-icon {
-    cursor: pointer;
-    color: #f4b400;
+  font-size: 28px;
+  color: var(--ion-color-medium);
+  cursor: pointer;
+
+  &[name='star'] {
+    color: var(--ion-color-warning);
+  }
+}
+
+.delete-button {
+  margin-top: 32px;
 }

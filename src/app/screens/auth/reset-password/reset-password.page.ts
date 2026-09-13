@@ -7,7 +7,6 @@ import {
     signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import {
     IonButton,
     IonContent,
@@ -20,6 +19,7 @@ import {
     IonTitle,
     IonToolbar,
     LoadingController,
+    NavController,
     ToastController,
 } from '@ionic/angular';
 
@@ -48,19 +48,17 @@ type PasswordStrength = 'zu schwach' | 'mittel' | 'stark';
     standalone: true,
 })
 export class ResetPasswordPage implements OnInit {
-    private readonly authService = inject(AuthService);
-    private readonly router = inject(Router);
-    private readonly loadingCtrl = inject(LoadingController);
-    private readonly toastCtrl = inject(ToastController);
-
     readonly password = signal('');
     readonly confirmPassword = signal('');
     readonly passwordStrength = signal<PasswordStrength>('zu schwach');
-
     readonly formValid = computed(
         () =>
             this.passwordStrength() !== 'zu schwach' && this.password() === this.confirmPassword(),
     );
+    private readonly authService = inject(AuthService);
+    private readonly navCtrl = inject(NavController);
+    private readonly loadingCtrl = inject(LoadingController);
+    private readonly toastCtrl = inject(ToastController);
 
     async ngOnInit() {
         if (await this.authService.isAuthenticated()) {
@@ -97,7 +95,7 @@ export class ResetPasswordPage implements OnInit {
             });
             await toast.present();
 
-            await this.router.navigate(['/login'], { replaceUrl: true });
+            await this.navCtrl.navigateRoot(['/login'], { replaceUrl: true });
         } catch (err: any) {
             const toast = await this.toastCtrl.create({
                 message: err?.message ?? 'Fehler beim Aktualisieren',
@@ -111,6 +109,6 @@ export class ResetPasswordPage implements OnInit {
     }
 
     goToLibrary() {
-        this.router.navigate(['/library'], { replaceUrl: true });
+        this.navCtrl.navigateRoot(['/library'], { replaceUrl: true });
     }
 }

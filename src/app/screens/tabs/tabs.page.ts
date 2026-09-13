@@ -11,7 +11,7 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { statsChart, home, library, personCircle } from 'ionicons/icons';
-import { AddBookModalPage } from '../add-book/add-book-modal.page';
+import { AddBookModalPage } from '../add-book-modal/add-book-modal.page';
 
 @Component({
     selector: 'app-tabs',
@@ -30,7 +30,8 @@ export class TabsPage {
     async openAddBook() {
         const modal = await this.modalCtrl.create({
             component: AddBookModalPage,
-            presentingElement: document.querySelector('ion-router-outlet') ?? undefined,
+            breakpoints: [0, 0.4, 0.7, 1],
+            initialBreakpoint: 0.5,
         });
 
         await modal.present();

@@ -9,15 +9,16 @@ import {
     IonTitle,
     IonToolbar,
     ModalController,
+    NavController,
 } from '@ionic/angular';
 
 import { ReadingStatus } from '../../core/models/enums';
-import { STATUS_ORDER, STATUS_COLORS, STATUS_LABELS } from '../../core/models/library-entry.model';
+import { STATUS_COLORS, STATUS_LABELS, STATUS_ORDER } from '../../core/models/library-entry.model';
 import { BooksService } from '../../core/services/supabase/books.service';
 import { CollectionsService } from '../../core/services/supabase/collections.service';
 import { HorizontalBookListComponent } from '../../shared/components/horizontal-book-list/horizontal-book-list.component';
 import { ListHeaderComponent } from '../../shared/components/list-header/list-header.component';
-import { AddBookModalPage } from '../add-book/add-book-modal.page';
+import { AddCollectionModalPage } from '../add-collection-modal/add-collection-modal.page';
 
 const COLLECTION_COLORS = [
     '#C67139',
@@ -59,23 +60,19 @@ function hashName(name: string): number {
 })
 export class LibraryPage implements OnInit {
     readonly isLoading = signal(true);
-    protected readonly STATUS_ORDER = STATUS_ORDER;
-    protected readonly statusLabels = STATUS_LABELS;
-    protected readonly statusColors = STATUS_COLORS;
-
-    private readonly router = inject(Router);
-    private readonly booksService = inject(BooksService);
-    private readonly collectionsService = inject(CollectionsService);
-    private readonly modalCtrl = inject(ModalController);
-
-    readonly groupedBooks = computed(() => this.booksService.libraryByStatus());
-    readonly collections = computed(() => this.collectionsService.collectionsWithBooks());
-
     readonly totalBookCount = computed(() =>
         STATUS_ORDER.reduce((sum, status) => sum + (this.groupedBooks()[status]?.length ?? 0), 0),
     );
-
     readonly listCount = computed(() => STATUS_ORDER.length + this.collections().length);
+    protected readonly STATUS_ORDER = STATUS_ORDER;
+    protected readonly statusLabels = STATUS_LABELS;
+    protected readonly statusColors = STATUS_COLORS;
+    private readonly navCtrl = inject(NavController);
+    private readonly booksService = inject(BooksService);
+    readonly groupedBooks = computed(() => this.booksService.libraryByStatus());
+    private readonly collectionsService = inject(CollectionsService);
+    readonly collections = computed(() => this.collectionsService.collectionsWithBooks());
+    private readonly modalCtrl = inject(ModalController);
 
     async ngOnInit() {
         await this.load();
@@ -86,25 +83,20 @@ export class LibraryPage implements OnInit {
     }
 
     goToDetail(userBookId: string) {
-        this.router.navigate(['/library/book', userBookId]);
+        this.navCtrl.navigateForward(['/library/book', userBookId]);
     }
 
     goToStatusList(status: ReadingStatus) {
-        this.router.navigate(['/library'], { queryParams: { filter: status } });
+        this.navCtrl.navigateForward(['/library/status', status]);
     }
 
     goToCollection(collectionId: string) {
-        // TODO: Navigation zur geplanten List-Detail-Page für Collections.
-        this.router.navigate(['/library'], { queryParams: { collectionId } });
+        this.navCtrl.navigateForward(['/library/collection', collectionId]);
     }
 
     async createNewList() {
-        // TODO: Modal/Prompt zur Namenseingabe, dann collectionsService.createCollection(name)
-    }
-
-    async goToAddBook() {
         const modal = await this.modalCtrl.create({
-            component: AddBookModalPage,
+            component: AddCollectionModalPage,
             presentingElement: document.querySelector('ion-router-outlet')!,
         });
 

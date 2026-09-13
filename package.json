@@ -2,7 +2,7 @@
     "name": "booktrace",
     "version": "0.0.1",
     "author": "Jonas Schick",
-    "homepage": "https://j-schick.de/",
+    "homepage": "",
     "scripts": {
         "ng": "ng",
         "start": "ng serve",

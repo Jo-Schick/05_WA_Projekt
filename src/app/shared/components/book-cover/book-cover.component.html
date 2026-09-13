@@ -1,10 +1,7 @@
-<div
-  class="cover-wrapper"
-  [style.width.px]="width()"
-  [style.height.px]="height()"
->
-  @if (coverUrl()) {
-    <img [src]="coverUrl()" [alt]="title()" class="book-cover" />
+<!-- book-cover.component.html -->
+<div class="cover-wrapper" [style.width.px]="width()" [style.height.px]="height()">
+  @if (previewUrl() || coverUrl()) {
+    <img [src]="previewUrl() ?? coverUrl()" [alt]="title()" class="book-cover" />
   } @else {
     <div class="cover-fallback" [style.background]="fallbackColor()">{{ fallbackLetter() }}</div>
   }

@@ -6,7 +6,6 @@ import {
     OnInit,
     signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
 import {
     IonContent,
     IonHeader,
@@ -15,7 +14,7 @@ import {
     IonSpinner,
     IonText,
     IonToolbar,
-    ModalController,
+    NavController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { add, addCircle, informationCircleOutline } from 'ionicons/icons';
@@ -31,7 +30,6 @@ import {
     ListSummary,
     ListSummaryCardComponent,
 } from '../../shared/components/list-summary-card/list-summary-card.component';
-import { AddBookModalPage } from '../add-book/add-book-modal.page';
 
 const COLLECTION_COLORS = [
     '#C67139',
@@ -76,21 +74,16 @@ function hashName(name: string): number {
 export class HomePage implements OnInit {
     readonly isLoading = signal(true);
     readonly isSubHintOpen = signal(false);
-
-    private readonly router = inject(Router);
-    private readonly modalCtrl = inject(ModalController);
+    private readonly navCtrl = inject(NavController);
     private readonly booksService = inject(BooksService);
-    private readonly profileService = inject(ProfileService);
-    private readonly collectionsService = inject(CollectionsService);
-
-    readonly profile = this.profileService.profile;
-    readonly profileName = computed(() => this.profile()?.firstName);
-
     readonly currentlyReading = computed(
         () => this.booksService.libraryByStatus()['reading'] ?? [],
     );
     readonly sub = computed(() => this.booksService.libraryByStatus()['sub'] ?? []);
-
+    private readonly profileService = inject(ProfileService);
+    readonly profile = this.profileService.profile;
+    readonly profileName = computed(() => this.profile()?.firstName);
+    private readonly collectionsService = inject(CollectionsService);
     private readonly standardLists = computed<ListSummary[]>(() => {
         const grouped = this.booksService.libraryByStatus();
 
@@ -133,27 +126,15 @@ export class HomePage implements OnInit {
     }
 
     goToDetail(entry: LibraryEntry) {
-        this.router.navigate(['/library/book', entry.id]);
+        this.navCtrl.navigateForward(['/home/book', entry.id]);
     }
 
     openList(list: ListSummary) {
         if (list.collectionId) {
-            this.router.navigate(['/library'], {
-                queryParams: { collectionId: list.collectionId },
-            });
+            this.navCtrl.navigateForward(['/home/collection', list.collectionId]);
         } else {
-            this.router.navigate(['/library'], { queryParams: { filter: list.statusKey } });
+            this.navCtrl.navigateForward(['/home/status', list.statusKey]);
         }
-    }
-
-    async goToAddBook() {
-        const modal = await this.modalCtrl.create({
-            component: AddBookModalPage,
-            presentingElement: document.querySelector('ion-router-outlet')!,
-        });
-
-        await modal.present();
-        await modal.onDidDismiss();
     }
 
     openSubHint(event: Event) {

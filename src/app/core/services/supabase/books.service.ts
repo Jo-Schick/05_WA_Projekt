@@ -65,7 +65,7 @@ export class BooksService {
     async addFromGoogleBook(
         googleBook: GoogleBook,
         selectedCoverImageUrl?: string,
-    ): Promise<'created' | 'already_exists'> {
+    ): Promise<{ status: 'created'; userBookId: string } | { status: 'already_exists' }> {
         const userId = await this.getCurrentUserIdOrThrow();
         const publicBookId = await this.publicBooksService.getOrCreatePublicBook(
             toPublicBookDraft(googleBook),
@@ -73,10 +73,10 @@ export class BooksService {
 
         const alreadyInLibrary = await this.userHasBook(userId, publicBookId);
         if (alreadyInLibrary) {
-            return 'already_exists';
+            return { status: 'already_exists' };
         }
 
-        await this.insertUserBook(userId, publicBookId, googleBook);
+        const inserted = await this.insertUserBook(userId, publicBookId, googleBook);
 
         if (selectedCoverImageUrl) {
             await this.publicBooksService.attachCoverIfMissing(publicBookId, selectedCoverImageUrl);
@@ -84,7 +84,7 @@ export class BooksService {
 
         await this.refreshLibrary();
 
-        return 'created';
+        return { status: 'created', userBookId: inserted.id };
     }
 
     async refreshLibrary(): Promise<void> {
@@ -99,6 +99,12 @@ export class BooksService {
 
         if (error) throw error;
 
+        await this.refreshLibrary();
+    }
+
+    async deleteUserBook(userBookId: string): Promise<void> {
+        const { error } = await this.client.from(TABLE_USER_BOOKS).delete().eq('id', userBookId);
+        if (error) throw error;
         await this.refreshLibrary();
     }
 

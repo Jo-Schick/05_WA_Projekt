@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import {
     IonButton,
     IonContent,
@@ -12,6 +11,7 @@ import {
     IonTitle,
     IonToolbar,
     LoadingController,
+    NavController,
     ToastController,
 } from '@ionic/angular';
 
@@ -37,12 +37,11 @@ import { AuthService } from '../../../core/services/supabase/auth.service';
     standalone: true,
 })
 export class ForgotPasswordPage implements OnInit {
+    readonly email = signal('');
     private readonly authService = inject(AuthService);
     private readonly loadingCtrl = inject(LoadingController);
     private readonly toastCtrl = inject(ToastController);
-    private readonly router = inject(Router);
-
-    readonly email = signal('');
+    private readonly navCtrl = inject(NavController);
 
     async ngOnInit() {
         if (await this.authService.isAuthenticated()) {
@@ -65,7 +64,7 @@ export class ForgotPasswordPage implements OnInit {
             });
             await toast.present();
 
-            await this.router.navigate(['/login']);
+            await this.navCtrl.navigateRoot(['/login']);
         } catch (err: any) {
             const toast = await this.toastCtrl.create({
                 message: err?.message ?? 'Fehler beim Senden der E-Mail',
@@ -79,10 +78,10 @@ export class ForgotPasswordPage implements OnInit {
     }
 
     goToLogin() {
-        this.router.navigate(['/login']);
+        this.navCtrl.navigateBack(['/login']);
     }
 
     goToLibrary() {
-        this.router.navigate(['/library'], { replaceUrl: true });
+        this.navCtrl.navigateRoot(['/library'], { replaceUrl: true });
     }
 }

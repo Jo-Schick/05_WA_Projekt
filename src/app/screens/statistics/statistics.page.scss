@@ -1,4 +1,139 @@
-.title {
-  margin-top: 4px;
-  font-size: 2.1rem; // Ionic-Default für h1 liegt meist bei ~1.8-2rem, je nach Version
+.kpi-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kpi-card {
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.kpi-orange {
+  background: var(--ion-color-primary);
+  color: var(--ion-color-light);
+}
+
+.kpi-green {
+  background: var(--ion-color-secondary);
+  color: var(--ion-color-light);
+}
+
+.kpi-plain {
+  background: var(--ion-card-background);
+  color: var(--ion-text-color);
+}
+
+.kpi-value {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  line-height: 1.1;
+}
+
+.kpi-label {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.section-card {
+  border-radius: 16px;
+  background: var(--ion-card-background);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.section-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.section-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ion-color-medium);
+}
+
+.section-year {
+  font-size: 0.9rem;
+  color: var(--ion-color-medium);
+}
+
+.year-summary {
+  font-family: var(--font-display);
+  margin: 12px 0 16px;
+}
+
+.streak-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  background: var(--ion-color-secondary);
+  color: var(--ion-color-light);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.streak-value {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+}
+
+.streak-label {
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+.bars-header {
+  margin-bottom: 12px;
+}
+
+.bars-hint {
+  font-size: 0.8rem;
+  color: var(--ion-color-medium);
+}
+
+.year-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: 120px;
+}
+
+.year-bar {
+  width: 28px;
+  border-radius: 6px;
+  min-height: 10px;
+}
+
+.status-row {
+  margin-bottom: 14px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.status-row-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  color: var(--ion-text-color);
+}
+
+.status-bar-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ion-item-background);
+  overflow: hidden;
+}
+
+.status-bar-fill {
+  height: 100%;
+  border-radius: 3px;
 }

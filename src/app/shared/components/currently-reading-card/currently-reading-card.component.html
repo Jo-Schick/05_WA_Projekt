@@ -2,6 +2,7 @@
   <div class="content">
     <div class="reading-card-header">
       <app-book-cover
+        [privateCoverPath]="entry().coverPath"
         [coverPath]="entry().publicBook.coverPath"
         [title]="entry().publicBook.title"
         [scale]="1"

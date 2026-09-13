@@ -27,16 +27,6 @@
     </div>
 
     <div class="section-header">
-      <ion-text color="dark"><h2>Meine Listen</h2></ion-text>
-      <ion-text color="medium"><p>{{ myLists().length }} Listen</p></ion-text>
-    </div>
-    <div class="lists-grid">
-      @for (list of myLists(); track list.name) {
-        <app-list-summary-card [list]="list" (cardClick)="openList($event)" />
-      }
-    </div>
-
-    <div class="section-header">
       <ion-text color="dark">
         <h2>
           Als nächstes vom SUB
@@ -64,5 +54,15 @@
         </ion-content>
       </ng-template>
     </ion-popover>
+
+    <div class="section-header">
+      <ion-text color="dark"><h2>Meine Listen</h2></ion-text>
+      <ion-text color="medium"><p>{{ myLists().length }} Listen</p></ion-text>
+    </div>
+    <div class="lists-grid">
+      @for (list of myLists(); track list.name) {
+        <app-list-summary-card [list]="list" (cardClick)="openList($event)" />
+      }
+    </div>
   }
 </ion-content>

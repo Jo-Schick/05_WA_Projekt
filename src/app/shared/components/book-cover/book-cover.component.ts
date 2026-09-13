@@ -10,34 +10,23 @@ import {
     SimpleChanges,
 } from '@angular/core';
 
+import { AuthService } from '../../../core/services/supabase/auth.service';
 import { CoverService } from '../../../core/services/supabase/cover.service';
 
 export const COVER_BASE_WIDTH = 65;
 export const COVER_BASE_HEIGHT = 100;
 
-/** Einzige Quelle für die berechnete Cover-Breite - wird auch von book-card.component.ts genutzt, um den Container exakt passend zu dimensionieren, ohne die Zahl zu duplizieren. */
 export function getCoverWidth(scale: number): number {
     return COVER_BASE_WIDTH * scale;
 }
 
-const FALLBACK_COLORS = [
-    '#C67139',
-    '#B2622D',
-    '#9E5424',
-    '#8C491A',
-    '#A8553F',
-    '#7A8A5E',
-    '#6B7B50',
-    '#5A6A43',
-    '#4E5C3A',
-    '#645C50',
-    '#4F4940',
-    '#2E2B25',
-    '#8C6D3F',
-    '#5F7D74',
-    '#7D5B5B',
-    '#4A5560',
-];
+export const FALLBACK_COLORS = [/* unverändert */];
+
+export function hashTitle(title: string): number {
+    let hash = 0;
+    for (let i = 0; i < title.length; i++) hash += title.charCodeAt(i);
+    return hash;
+}
 
 @Component({
     selector: 'app-book-cover',
@@ -48,9 +37,18 @@ const FALLBACK_COLORS = [
 })
 export class BookCoverComponent implements OnChanges {
     private readonly coverService = inject(CoverService);
+    private readonly auth = inject(AuthService);
     private readonly destroyRef = inject(DestroyRef);
 
+    /** Für die Vorschau vor dem Speichern (Google-URL oder lokales Foto, noch nicht in Storage). */
+    readonly previewUrl = input<string | null | undefined>(null);
+
+    /** user_books.cover_path - hat Vorrang vor dem öffentlichen Cover. */
+    readonly privateCoverPath = input<string | null | undefined>(null);
+
+    /** public_books.cover_path - Fallback, falls kein privates Cover gesetzt ist. */
     readonly coverPath = input<string | null | undefined>(null);
+
     readonly title = input.required<string>();
     readonly scale = input<number>(1);
 
@@ -58,7 +56,7 @@ export class BookCoverComponent implements OnChanges {
     protected readonly height = computed(() => COVER_BASE_HEIGHT * this.scale());
     protected readonly fallbackLetter = computed(() => this.title().charAt(0).toUpperCase());
     protected readonly fallbackColor = computed(() => {
-        const hash = this.hashTitle(this.title());
+        const hash = hashTitle(this.title());
         return FALLBACK_COLORS[hash % FALLBACK_COLORS.length];
     });
 
@@ -66,32 +64,44 @@ export class BookCoverComponent implements OnChanges {
     protected readonly isLoading = signal(false);
 
     private currentObjectUrl?: string;
-    private loadedPath: string | null = null;
+    private loadedKey: string | null = null;
 
     constructor() {
         this.destroyRef.onDestroy(() => this.releaseObjectUrl());
     }
 
     ngOnChanges(changes: SimpleChanges) {
-        if (changes['coverPath']) {
+        if (changes['privateCoverPath'] || changes['coverPath']) {
             this.load();
         }
     }
 
     private async load() {
-        const path = this.coverPath();
+        const privatePath = this.privateCoverPath();
+        const publicPath = this.coverPath();
 
-        if (!path) {
+        // Reihenfolge: privates Cover > öffentliches Cover > Fallback-Buchstabe.
+        // previewUrl() wird NICHT hier behandelt - das übernimmt komplett das Template,
+        // siehe unten (rein lokale Vorschau, nie über Storage geladen).
+        const key = privatePath
+            ? `private:${privatePath}`
+            : publicPath
+              ? `public:${publicPath}`
+              : null;
+
+        if (!key) {
             this.reset();
             return;
         }
 
-        if (path === this.loadedPath) return;
+        if (key === this.loadedKey) return;
 
         this.isLoading.set(true);
 
         try {
-            const blob = await this.coverService.downloadPublicCover(path);
+            const blob = privatePath
+                ? await this.downloadPrivate(privatePath)
+                : await this.coverService.downloadPublicCover(publicPath!);
 
             if (!blob) {
                 this.reset();
@@ -101,16 +111,22 @@ export class BookCoverComponent implements OnChanges {
             this.releaseObjectUrl();
             this.currentObjectUrl = URL.createObjectURL(blob);
             this.coverUrl.set(this.currentObjectUrl);
-            this.loadedPath = path;
+            this.loadedKey = key;
         } finally {
             this.isLoading.set(false);
         }
     }
 
+    private async downloadPrivate(path: string): Promise<Blob | null> {
+        const user = await this.auth.getUser();
+        if (!user) return null;
+        return this.coverService.downloadPrivateCover(user.id, path);
+    }
+
     private reset() {
         this.releaseObjectUrl();
         this.coverUrl.set(undefined);
-        this.loadedPath = null;
+        this.loadedKey = null;
     }
 
     private releaseObjectUrl() {
@@ -118,11 +134,5 @@ export class BookCoverComponent implements OnChanges {
             URL.revokeObjectURL(this.currentObjectUrl);
             this.currentObjectUrl = undefined;
         }
-    }
-
-    private hashTitle(title: string): number {
-        let hash = 0;
-        for (let i = 0; i < title.length; i++) hash += title.charCodeAt(i);
-        return hash;
     }
 }
