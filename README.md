@@ -1,107 +1,138 @@
 # BookTrace
 
-BookTrace ist eine mobile App zum Erfassen und Verwalten der eigenen Bibliothek. Nutzer:innen können Bücher über die Google Books API suchen oder per Barcode-Scan (ISBN) hinzufügen, ihren Lesefortschritt und -status (z. B. „Will ich lesen“, „Lese ich gerade“, „Gelesen“) verwalten und ein persönliches Profil mit eigenem Avatar pflegen.
-
-Die App ist mit **Ionic**, **Angular** und **Capacitor** als HTML5/CSS/TypeScript-App gebaut und wird über Capacitor als native App (iOS/Android) verpackt. Als Backend kommt **Supabase** zum Einsatz (Authentifizierung, Postgres-Datenbank, Storage für Cover- und Avatarbilder). Externe Buchdaten und Cover werden über die **Google Books API** geladen. Geräteseitig werden Kamera (Avatar-Upload/Zuschneiden) und der Barcode-Scanner (ISBN-Erfassung) genutzt.
-
-## Tech-Stack
-
-- **Frontend:** Angular 22 (Standalone Components) + Ionic 9
-- **Native Wrapper:** Capacitor 8 (iOS & Android), inkl. Plugins für Kamera, Barcode-Scanner, Action Sheet, Haptics, Keyboard, Status Bar
-- **Backend:** Supabase (Auth, Postgres-Datenbank mit Row Level Security, Storage-Buckets `covers` & `avatars`)
-- **Externe API:** Google Books API (Buchsuche & Cover)
+BookTrace ist eine mobile App (Ionic/Angular + Capacitor) zum Erfassen und Verwalten der eigenen Bibliothek, mit Supabase als Backend (Auth, Postgres, Storage) und der Google Books API für Buchdaten/Cover.
 
 ## Voraussetzungen
 
-Für das lokale Aufsetzen des Projekts wird Folgendes benötigt:
+- **Node.js 24** (Version steht in `.nvmrc`), z. B. per [nvm](https://github.com/nvm-sh/nvm): `nvm use`
+- **npm** (kommt mit Node)
+- Nur für Variante A zusätzlich:
+  - **Docker Desktop** (für die lokale Supabase-Instanz)
+  - Ein kostenloser **Google Books API Key** ([Google Cloud Console](https://console.cloud.google.com/) -> „Books API" aktivieren -> API-Key erstellen) [Docs](https://developers.google.com/books/docs/v1/using)
+- Für einen nativen Build zusätzlich:
+  - **iOS:** Xcode (nur macOS)
+  - **Android:** Android Studio mit installiertem SDK
 
-- **Node.js** in der Version aus der `.nvmrc` (Node 24), z. B. per [nvm](https://github.com/nvm-sh/nvm) mit `nvm use`
-- **npm** (wird mit Node installiert)
-- **Ionic CLI**: `npm install -g @ionic/cli`
-- **Supabase CLI**: `npm install -g supabase` (wird über `devDependencies` bereits lokal mitinstalliert und kann alternativ mit `npx supabase ...` genutzt werden)
-- Für die native Ausführung zusätzlich:
-  - **Xcode** (für iOS) bzw. **Android Studio** (für Android)
-- Ein kostenloser **Google Books API Key** (über die [Google Cloud Console](https://console.cloud.google.com/))
-- Ein kostenloses **Supabase-Projekt** (unter [supabase.com](https://supabase.com)) oder Docker für die lokale Supabase-Instanz
+Alle CLIs (`ionic`, `supabase`) werden ausschließlich über `npx` aus den `devDependencies` aufgerufen, siehe `npm install` unten, daher ist keine globale Installation nötig.
 
-## Setup
-
-### 1. Projekt klonen & Abhängigkeiten installieren
+## 1. Projekt vorbereiten
 
 ```bash
-git clone <repository-url>
 cd BookTrace
 nvm use
 npm install
 ```
 
-### 2. Supabase einrichten
+## 2. Backend einrichten
 
-Die Datenbankstruktur liegt als Migrationen unter `supabase/migrations`.
+### Variante A: Eigene lokale Supabase-Instanz
 
-**Option A – lokal mit Docker (empfohlen zum Entwickeln):**
+1. Lokale Supabase-Instanz starten (Docker muss dafür laufen):
+
+    ```bash
+    npx supabase start
+    ```
+
+   Migrationen aus `supabase/migrations` sowie die Storage-Buckets aus `supabase/config.toml` werden dabei automatisch angelegt. Die Ausgabe enthält u. a. `API URL` und `anon key`. Diese werden für `environment.ts` gebraucht (Schritt 3).
+
+
+2. Google Books API Key als lokalen Secret für die Edge Function hinterlegen. Dazu die Datei `supabase/.env` anlegen:
+
+    ```bash
+    cp ./supabase/.env.example ./supabase/.env
+    ```
+
+   Anschließend den API-Key dort hinterlegen:
+
+    ```
+    GOOGLE_BOOKS_API_KEY=<Google Books API Key>
+    ```
+
+   Falls Supabase bereits läuft, einmal neu starten, damit die Edge Function die Variable lädt:
+
+    ```bash
+    npx supabase stop
+    npx supabase start
+    ```
+
+3. `src/environments/environment.ts` anlegen:
+
+    ```bash
+    cp ./src/environments/environment.example.ts ./src/environments/environment.ts
+    ```
+
+   Supabase-URL und Anon-Key dort hinterlegen:
+
+    ```ts
+    export const environment = {
+       production: false,
+       supabaseUrl: '<API URL aus Schritt 1, z.B. http://127.0.0.1:54321>',
+       supabaseKey: '<anon key aus Schritt 1>',
+    };
+    ```
+
+4. Status jederzeit prüfbar mit:
+    ```bash
+       npx supabase status
+    ```
+   Zeigt API-URL, Studio-URL (`http://127.0.0.1:54323`, zum Ansehen der Datenbank/Storage) und die Keys nochmal an, falls sie aus dem Terminal-Verlauf verloren gegangen sind.
+
+### Variante B: Meine Online-Supabase-Instanz nutzen
+
+`src/environments/environment.ts` anlegen:
 
 ```bash
-npx supabase start
+cp ./src/environments/environment.example.ts ./src/environments/environment.ts
 ```
 
-Dadurch wird eine lokale Supabase-Instanz (inkl. Postgres, Auth, Storage) gestartet und die Migrationen aus `supabase/migrations` werden automatisch eingespielt. Die dabei ausgegebene lokale `API URL` und der `anon key` werden im nächsten Schritt für `environment.ts` benötigt.
-
-**Option B – gegen ein eigenes Supabase-Cloud-Projekt:**
-
-```bash
-npx supabase login
-npx supabase link --project-ref <dein-projekt-ref>
-npx supabase db push
-```
-
-Anschließend die `Project URL` und den `anon`/`publishable` Key aus den Supabase-Projekteinstellungen (API-Bereich) notieren.
-
-Die Storage-Buckets (`covers`, öffentlich; `avatars`, privat) werden über `supabase_old/config.toml` mit angelegt.
-
-### 3. Environment-Variablen konfigurieren
-
-Die Dateien unter `src/environments/` sind aus Sicherheitsgründen in `.gitignore` ausgeschlossen und müssen lokal angelegt werden. Datei `src/environments/environment.ts` erstellen:
+Supabase-URL und Anon-Key dort hinterlegen:
 
 ```ts
 export const environment = {
   production: false,
-  supabaseUrl: '<deine Supabase API URL>',
-  supabaseKey: '<dein Supabase anon/publishable Key>',
-  googleBooksApiKey: '<dein Google Books API Key>',
+  supabaseUrl: '<von mir bereitgestellte Supabase Project URL>',
+  supabaseKey: '<von mir bereitgestellter anon/publishable Key>',
 };
 ```
 
-Für den Produktionsbuild analog `src/environments/environment.prod.ts` mit `production: true` und den entsprechenden Werten des Produktions-/Cloud-Projekts anlegen.
+## 3. App starten
 
-### 4. App im Browser starten
-
-```bash
-ionic serve
-# oder
-npm start
-```
-
-Die App ist danach unter `http://localhost:4200` erreichbar.
-
-### 5. Native App bauen (Capacitor)
+### Web
 
 ```bash
-npm run build
-npx cap sync
-npx cap open ios       # öffnet das Projekt in Xcode
-npx cap open android   # öffnet das Projekt in Android Studio
+npx ionic serve
 ```
 
-Von dort aus kann die App auf einem Simulator/Emulator oder einem angeschlossenen Gerät ausgeführt werden.
+### iOS
 
-## Nützliche Befehle
+```bash
+npx ionic cap run ios
+```
 
-| Befehl                        | Beschreibung                                                    |
-|-------------------------------|-----------------------------------------------------------------|
-| `npm start`                   | Startet den lokalen Dev-Server                                  |
-| `npm run build`               | Erstellt einen Produktionsbuild in `www/`                       |
-| `npm run lint`                | Führt ESLint aus                                                |
-| `npm test`                    | Führt Unit-Tests aus                                            |
-| `npx supabase start` / `stop` | Startet/stoppt die lokale Supabase-Instanz                      |
-| `npx supabase db push`        | Spielt lokale Migrationen in das verlinkte Supabase-Projekt ein |
+### Android
+
+```bash
+npx ionic cap run android
+```
+
+## 4. Einloggen
+
+Login und Registrierung sind mit Test-Daten vorausgefüllt:
+
+- **E-Mail:** `max.mustermann@example.com`
+- **Passwort:** `Test1234`
+
+Bei **Variante B** ist der Account bereits vorhanden. Bei **Variante A** existiert dieser Account noch nicht, dieser muss zuerst erstellt werden. Dazu zum "Registrieren" navigieren und den Benutzer anlegen (Formular ist bereits ausgefüllt).
+
+## Weitere nützliche Befehle
+
+| Befehl                         | Beschreibung                                                          |
+|--------------------------------|-----------------------------------------------------------------------|
+| `npm start`                    | Startet den lokalen Dev-Server                                        |
+| `npm run build`                | Erstellt einen Produktionsbuild in `www/`                             |
+| `npm run lint`                 | Führt ESLint aus                                                      |
+| `npx supabase start` / `stop`  | Startet/stoppt die lokale Supabase-Instanz (nur Variante A)           |
+| `npx supabase status`          | Zeigt URLs und Keys der laufenden lokalen Instanz                     |
+| `npx supabase db reset`        | Baut die lokale Datenbank aus den Migrationen neu auf (Testdaten weg) |
+| `npx cap sync`                 | Synchronisiert Web-Build und Plugins mit den nativen Projekten        |
+| `npx cap open ios` / `android` | Öffnet das native Projekt direkt in Xcode / Android Studio            |

@@ -19,7 +19,7 @@ export const appConfig: ApplicationConfig = {
         provideBrowserGlobalErrorListeners(),
         provideZoneChangeDetection(),
         { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
-        provideIonicAngular({ mode: 'ios' }),
+        provideIonicAngular({ mode: 'ios', backButtonText: 'Zurück' }),
         provideHttpClient(withXhr()),
         provideRouter(routes, withPreloading(PreloadAllModules)),
     ],

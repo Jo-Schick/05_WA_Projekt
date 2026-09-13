@@ -147,7 +147,7 @@ CREATE TABLE IF NOT EXISTS "public"."user_books" (
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "updated_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     CONSTRAINT "user_books_rating_check" CHECK ((("rating" IS NULL) OR (("rating" >= (0)::numeric) AND ("rating" <= (5)::numeric)))),
-    CONSTRAINT "user_books_reading_status_check" CHECK (("reading_status" = ANY (ARRAY['want_to_read'::"text", 'reading'::"text", 'finished'::"text"])))
+    CONSTRAINT "user_books_reading_status_check" CHECK (("reading_status" = ANY (ARRAY['want_to_read'::"text", 'reading'::"text", 'sub'::"text", 'finished'::"text"])))
 );
 
 
