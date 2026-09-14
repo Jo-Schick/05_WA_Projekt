@@ -39,13 +39,18 @@ npm install
 2. Google Books API Key als lokalen Secret für die Edge Function hinterlegen. Dazu die Datei `supabase/.env` anlegen:
 
     ```bash
-    cp ./supabase/.env.example ./supabase/.env
+    cp ./supabase/functions/.env.example ./supabase/functions/.env
     ```
 
    Anschließend den API-Key dort hinterlegen:
 
     ```
     GOOGLE_BOOKS_API_KEY=Google Books API Key
+    ```
+
+    z.B. per:
+    ```bash
+    nano ./supabase/functions/.env
     ```
 
    Falls Supabase bereits läuft, einmal neu starten, damit die Edge Function die Variable lädt:
@@ -61,7 +66,7 @@ npm install
     cp ./src/environments/environment.example.ts ./src/environments/environment.ts
     ```
 
-   Supabase-URL und Anon-Key dort hinterlegen:
+   Supabase-URL (Project URL) und Anon-Key (Publishable) dort hinterlegen:
 
     ```ts
     export const environment = {
@@ -69,6 +74,11 @@ npm install
        supabaseUrl: 'API URL aus Schritt 1, z.B. http://127.0.0.1:54321',
        supabaseKey: 'anon key aus Schritt 1',
     };
+    ```
+
+   z.B. per:
+    ```bash
+    nano ./src/environments/environment.ts
     ```
 
 4. Status jederzeit prüfbar mit:
@@ -90,9 +100,14 @@ Supabase-URL und Anon-Key dort hinterlegen:
 ```ts
 export const environment = {
   production: false,
-  supabaseUrl: '<von mir bereitgestellte Supabase Project URL>',
-  supabaseKey: '<von mir bereitgestellter anon/publishable Key>',
+  supabaseUrl: 'https://bnqpcraxljealadexnyh.supabase.co',
+  supabaseKey: 'sb_publishable_rhQjdOvheCTraP7KdPTT-A_07NpI4Nx',
 };
+```
+
+z.B. per:
+```bash
+nano ./src/environments/environment.ts
 ```
 
 ## 3. App starten
