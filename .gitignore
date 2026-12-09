@@ -1,22 +1,68 @@
-# --- Node / npm ---
-/node_modules
+# --- Betriebssystem ---
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# --- IDEs / Editoren ---
+.idea/
+*.iml
+.vscode/
+*.swp
+*~
+
+# --- Java ---
+*.class
+out/
+bin/
+*.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+!**/.mvn/wrapper/maven-wrapper.jar
+# Eclipse
+.classpath
+.project
+.settings/
+# BlueJ
+*.ctxt
+
+# --- Gradle / Android ---
+.gradle/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# --- Xcode ---
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcscmblueprint
+
+# --- Node / Angular / Ionic ---
+node_modules/
+dist/
+www/
+.angular/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+
+# --- Projektspezifisch (aus bisheriger .gitignore übernommen) ---
 npm-debug.log*
 yarn-error.log*
 .npm
-
-# --- Angular build output ---
-/dist
 /tmp
 /out-tsc
 /.angular/cache
 *.tsbuildinfo
-
-# --- Capacitor: web build copied into native shells ---
-/www
-
-# --- Capacitor native platforms (ios/, android/) ---
-
-# iOS
 ios/App/Pods/
 ios/App/App.xcworkspace/xcuserdata/
 ios/App/App.xcworkspace/xcshareddata/
@@ -25,60 +71,30 @@ ios/App/*.xcodeproj/project.xcworkspace/xcuserdata/
 ios/App/build/
 ios/App/output/
 ios/App/Public/
-
-# Android
 android/.gradle/
 android/**/build/
 android/captures/
 android/.cxx/
 android/local.properties
-*.apk
-*.aab
-
-# Signing-Secrets
-*.jks
-*.keystore
 *.p12
 *.mobileprovision
 ios/App/*.xcarchive
-
-# --- Xcode ---
-DerivedData/
-*.xcuserstate
 *.xcworkspace/xcuserdata/
 *.xcodeproj/xcuserdata/
-
-# --- Supabase / secrets ---
 supabase/functions/.env
 !supabase/functions/.env.example
-.env.local
-.env.*.local
 !.env.example.local
 src/environments/environment.ts
 src/environments/environment.*.ts
 !src/environments/environment.example.ts
 supabase_old/.temp/
-
-# --- Testing / coverage (Vitest) ---
-/coverage
 *.lcov
 .nyc_output
-
-# --- Logs ---
 logs
-*.log
-
-# --- WebStorm / JetBrains ---
-.idea/
-*.iml
 *.ipr
 *.iws
-
-# --- macOS ---
-.DS_Store
 .AppleDouble
 .LSOverride
-._*
 .Spotlight-V100
 .Trashes
 .fseventsd
@@ -86,9 +102,6 @@ logs
 .TemporaryItems
 .VolumeIcon.icns
 .com.apple.timemachine.donotpresent
-
-# --- Windows ---
-Thumbs.db
 Thumbs.db:encryptable
 ehthumbs.db
 ehthumbs_vista.db
@@ -96,19 +109,10 @@ ehthumbs_vista.db
 [Dd]esktop.ini
 $RECYCLE.BIN/
 *.lnk
-
-# --- Linux ---
-*~
 .fuse_hidden*
 .directory
 .Trash-*
 .nfs*
-
-# --- Andere Editoren ---
-.vscode/*
-!.vscode/extensions.json
 .history/
-
-# --- Misc ---
 *.tgz
 .eslintcache

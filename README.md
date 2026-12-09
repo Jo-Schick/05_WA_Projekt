@@ -1,5 +1,8 @@
 # BookTrace
 
+> **Modul:** Webanwendungen · **Dozent/in:** Plutka · **Semester:** WiSe 25/26 (5. Semester) · Medieninformatik, Hochschule Osnabrück
+
+
 BookTrace ist eine mobile App (Ionic/Angular + Capacitor) zum Erfassen und Verwalten der eigenen Bibliothek, mit Supabase als Backend (Auth, Postgres, Storage) und der Google Books API für Buchdaten/Cover.
 
 ## Voraussetzungen
